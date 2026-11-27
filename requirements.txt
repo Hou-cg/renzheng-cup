@@ -5,5 +5,10 @@ numpy>=1.24
 pandas>=2.0
 matplotlib>=3.7      # figures only; the pipeline writes all numbers without it
 
+# Required, but easy to miss: pandas uses openpyxl as the engine for read_excel()
+# on .xlsx, and no module here imports it by name. It was only present by accident
+# in the authoring environment, which is what failed the first CI run.
+openpyxl>=3.1
+
 # Development / validation
 pytest>=8.0

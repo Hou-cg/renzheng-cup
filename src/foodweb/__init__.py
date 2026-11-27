@@ -13,7 +13,7 @@ Typical entry points::
 See ``HANDOFF.md`` for the number registry and the claims the data supports.
 """
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 __all__ = ["config", "design", "features", "figures", "io_fred", "matrices",
            "models", "run_all", "stability"]

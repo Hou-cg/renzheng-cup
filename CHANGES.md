@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.9.1 — the first CI run found a missing dependency
+
+The push triggered the new workflow, and step 6 (`python -m foodweb.run_all`) failed
+in 21 seconds while steps 1–5 — including downloading the four workbooks from FRED —
+passed.
+
+The cause: **`openpyxl` was never declared**. pandas uses it as the engine for
+`read_excel()` on `.xlsx`, and no module here imports it by name, so it was present
+only by accident in the authoring environment. A static import scan cannot see it,
+which is precisely how it survived several review passes. Reproduced locally by
+shadowing the module:
+
+```
+ImportError: Missing optional dependency 'openpyxl'.  Use pip or conda to install openpyxl.
+```
+
+Fixes:
+
+* `requirements.txt` and `pyproject.toml` now declare `openpyxl>=3.1`, with a comment
+  explaining that it is required but invisible to an import scan.
+* The workflow installs `requirements.lock.txt` instead of the open-ended ranges.
+  A job whose purpose is "do the published numbers reproduce" must run on the stack
+  they were produced on; with ranges it pulled whatever pandas was newest that day,
+  which is what turned a missing dependency into an environment-shaped mystery.
+* Verified that `results/` blobs are stored LF-only, so the Linux runner checks out
+  LF and the final "results must be reproducible" step compares like with like.
+
+Everything else in the run was green: dependency install, the FRED download with
+SHA-256 verification, and the checkout.
+
 ## v0.9 — the process ledger leaves the bundle
 
 `state/` held the stage verdicts, the per-Qi scores and the AI-use entries. It also

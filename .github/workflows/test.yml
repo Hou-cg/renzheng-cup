@@ -20,7 +20,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          # The lock file, not the ranges: this job asserts that the published
+          # numbers reproduce, so it has to run on the stack they came from.
+          # Installing requirements.txt instead let pandas pull in a different
+          # version and hid a missing optional dependency.
+          pip install -r requirements.lock.txt
           pip install -e . --no-deps
 
       - name: Fetch the four FRED workbooks (SHA-256 verified)
