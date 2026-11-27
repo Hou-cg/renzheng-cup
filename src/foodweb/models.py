@@ -32,6 +32,7 @@ def ranks(x: np.ndarray) -> np.ndarray:
 
 
 def pearson(x: np.ndarray, y: np.ndarray) -> float:
+    """Pearson correlation of two aligned vectors."""
     x = np.asarray(x, dtype=float) - np.mean(x)
     y = np.asarray(y, dtype=float) - np.mean(y)
     denom = np.sqrt((x @ x) * (y @ y))
@@ -39,6 +40,7 @@ def pearson(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def spearman(x: np.ndarray, y: np.ndarray) -> float:
+    """Spearman's rho: Pearson correlation of average ranks."""
     return pearson(ranks(x), ranks(y))
 
 
@@ -61,16 +63,19 @@ def kendall_tau(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def rmse(y, yhat) -> float:
+    """Root mean squared error."""
     y, yhat = np.asarray(y, float), np.asarray(yhat, float)
     return float(np.sqrt(np.mean((y - yhat) ** 2)))
 
 
 def mae(y, yhat) -> float:
+    """Mean absolute error."""
     y, yhat = np.asarray(y, float), np.asarray(yhat, float)
     return float(np.mean(np.abs(y - yhat)))
 
 
 def r2(y, yhat) -> float:
+    """Coefficient of determination, computed against the mean of y."""
     y, yhat = np.asarray(y, float), np.asarray(yhat, float)
     ss_res = np.sum((y - yhat) ** 2)
     ss_tot = np.sum((y - np.mean(y)) ** 2)
@@ -87,6 +92,7 @@ class RidgeModel:
     x_scale_: np.ndarray | None = None
 
     def fit(self, x: np.ndarray, y: np.ndarray) -> "RidgeModel":
+        """Fit the closed-form ridge solution on standardised features."""
         x = np.asarray(x, dtype=float)
         y = np.asarray(y, dtype=float)
         self.x_mean_ = x.mean(axis=0)
@@ -100,6 +106,7 @@ class RidgeModel:
         return self
 
     def predict(self, x: np.ndarray) -> np.ndarray:
+        """Predict using the standardisation frozen at fit time (no train/test leakage)."""
         z = (np.asarray(x, dtype=float) - self.x_mean_) / self.x_scale_
         return z @ self.coef_ + self.intercept_
 

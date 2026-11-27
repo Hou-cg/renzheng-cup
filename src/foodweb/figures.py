@@ -95,6 +95,7 @@ def network_panels(mats, keys, labels, name="fig_01_network_two_phases.png"):
 
 
 def sa_trajectory(table, name="fig_02_sA_trajectory.png"):
+    """s(A) across the 59 phases, shaded by year, with both extremes annotated."""
     plt = _plt()
     fig, ax = plt.subplots(figsize=(7.6, 3.4))
     x = np.arange(len(table))
@@ -122,6 +123,7 @@ def sa_trajectory(table, name="fig_02_sA_trajectory.png"):
 
 
 def totals_vs_sa(table, assoc, name="fig_03_totals_vs_sA.png"):
+    """s(A) against three aggregate descriptors; the extreme phases are labelled."""
     plt = _plt()
     panels = [
         ("total_biomass", "Total biomass [mgC m$^{-2}$]", "a"),
@@ -149,6 +151,7 @@ def totals_vs_sa(table, assoc, name="fig_03_totals_vs_sA.png"):
 
 
 def reactivity_vs_sa(table, rho_spearman, name="fig_04_reactivity_vs_sA.png"):
+    """Reactivity at d = s(A) against s(A), plus the induced rank comparison."""
     plt = _plt()
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.3))
     ax = axes[0]
@@ -168,6 +171,7 @@ def reactivity_vs_sa(table, rho_spearman, name="fig_04_reactivity_vs_sA.png"):
 
 
 def loops_vs_sa(table, name="fig_05_loops_vs_sA.png"):
+    """Dominant three-species loop weight against s(A)."""
     plt = _plt()
     fig, ax = plt.subplots(figsize=(4.6, 3.4))
     ax.scatter(table["lwmax3"], table["s_A"], s=16, color="#117a65", alpha=0.85, linewidths=0)
@@ -178,6 +182,7 @@ def loops_vs_sa(table, name="fig_05_loops_vs_sA.png"):
 
 
 def q2_importance(imp, name="fig_06_q2_feature_importance.png"):
+    """Drop-one LOYO R2 loss for each feature of both designs."""
     plt = _plt()
     fig, ax = plt.subplots(figsize=(7.4, 3.4))
     feats = list(dict.fromkeys(imp["feature"]))
@@ -195,6 +200,7 @@ def q2_importance(imp, name="fig_06_q2_feature_importance.png"):
 
 
 def q2_predictions(pred, name="fig_07_q2_pred_vs_true.png"):
+    """LOYO predictions against the full-matrix target, with RMSE and R2 per panel."""
     plt = _plt()
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.2), sharex=True, sharey=True)
     cols = [("pred_mean", "mean baseline", PALETTE["grey"], "a"),
@@ -216,6 +222,7 @@ def q2_predictions(pred, name="fig_07_q2_pred_vs_true.png"):
 
 
 def q3_error_curve(metrics, name="fig_08_q3_error_vs_k.png"):
+    """LOYO error as a function of the survey budget, with both baselines."""
     plt = _plt()
     fig, ax = plt.subplots(figsize=(4.8, 3.4))
     for method, color, marker, label in (
@@ -320,6 +327,7 @@ def q3_priority_stability(selection, name="fig_11_selection_stability.png"):
 
 
 def q3_selection(sel, name="fig_09_q3_selection_heatmap.png"):
+    """Selection frequency of each candidate relationship across k = 3, 6, 9."""
     plt = _plt()
     pairs = sorted(sel["pair_label"].unique())
     ks = sorted(sel["k"].unique())

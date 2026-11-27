@@ -21,6 +21,7 @@ from . import config
 
 
 def phase_keys(d1: pd.DataFrame) -> list[tuple[int, int]]:
+    """Phase keys ``(year, phase)`` in first-appearance order."""
     return [tuple(x) for x in d1[["year", "phase"]].drop_duplicates().to_numpy()]
 
 

@@ -78,6 +78,7 @@ def _columns(pairs: list[int], n_pairs: int, n_background: int) -> list[int]:
 
 
 def inner_rmse(cols, x, y, years, alpha: float) -> float:
+    """Mean leave-one-year-out RMSE for one column subset; this is the selection criterion."""
     return models.loyo_ridge(x[:, cols], y, years, alpha=alpha).metrics["rmse"]
 
 
@@ -149,6 +150,7 @@ def evaluate_strategy(x, y, years, k: int, n_pairs: int, n_background: int,
     pred = np.full(len(y), np.nan)
     folds = []
     rng = np.random.default_rng(seed)
+    pooled = {"tp": 0, "fp": 0, "fn": 0}
     for train_idx, test_idx in models.loyo_folds(years):
         ytr, yte = y[train_idx], y[test_idx]
         if k == 0:
@@ -171,6 +173,9 @@ def evaluate_strategy(x, y, years, k: int, n_pairs: int, n_background: int,
         p = model.predict(x[test_idx][:, cols])
         pred[test_idx] = p
         thr = high_phase_threshold(ytr)
+        fold_binary = _binary_metrics(yte, p, thr)
+        for key in pooled:
+            pooled[key] += fold_binary[key]
         folds.append({
             "test_year": int(years[test_idx][0]),
             "chosen": chosen,
@@ -178,9 +183,14 @@ def evaluate_strategy(x, y, years, k: int, n_pairs: int, n_background: int,
             "alpha": alpha_fold,
             "rmse": models.rmse(yte, p),
             "spearman": models.spearman(yte, p),
-            **_binary_metrics(yte, p, thr),
+            **fold_binary,
         })
-    thr_all = high_phase_threshold(y)
+    # Pool the per-fold confusion counts instead of re-thresholding with a
+    # quantile computed on all phases: every test phase is classified by the
+    # threshold learned from its own training years, so no test value leaks in.
+    precision = pooled["tp"] / (pooled["tp"] + pooled["fp"]) if pooled["tp"] + pooled["fp"] else float("nan")
+    recall = pooled["tp"] / (pooled["tp"] + pooled["fn"]) if pooled["tp"] + pooled["fn"] else float("nan")
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else float("nan")
     return {
         "k": k,
         "method": method,
@@ -190,7 +200,10 @@ def evaluate_strategy(x, y, years, k: int, n_pairs: int, n_background: int,
             "r2": models.r2(y, pred),
             "spearman": models.spearman(y, pred),
             "kendall": models.kendall_tau(y, pred),
-            **_binary_metrics(y, pred, thr_all),
+            **pooled,
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
         },
         "predictions": pred,
         "folds": folds,

@@ -79,10 +79,16 @@ Repository root: `A-foodweb/`. All paths are relative to it.
 
 | k | RMSE | R² | Spearman | F1 (high phases) | precision | recall |
 |---|---|---|---|---|---|---|
-| 0 | 0.006868 | 0.378 | 0.740 | 0.667 | 0.611 | 0.733 |
-| 3 | 0.006917 | 0.369 | 0.671 | 0.750 | 0.706 | 0.800 |
-| 6 | 0.006162 | 0.499 | 0.735 | 0.750 | 0.706 | 0.800 |
-| **9** | **0.005979** | **0.528** | **0.773** | **0.813** | **0.765** | **0.867** |
+| 0 | 0.006868 | 0.378 | 0.740 | 0.600 | 0.529 | 0.692 |
+| 3 | 0.006917 | 0.369 | 0.671 | 0.667 | 0.588 | 0.769 |
+| 6 | 0.006162 | 0.499 | 0.735 | 0.710 | 0.611 | 0.846 |
+| **9** | **0.005979** | **0.528** | **0.773** | **0.733** | **0.647** | **0.846** |
+
+Classification uses the **pooled per-fold thresholds**: every held-out phase is
+compared with the 75th percentile of its own training years, and the confusion
+counts are summed before precision/recall/F1 are computed. Re-thresholding all
+59 phases with a global quantile would leak test values into the cut and
+inflates F1 by roughly 0.08; that version is deliberately not used.
 
 Baselines (`q3_metrics.csv`): random sets give RMSE 0.006588 (k=3), 0.006426
 (k=6), 0.006366 (k=9); exhaustive k=3 search gives 0.007112 versus 0.006917 for
@@ -194,14 +200,16 @@ numpy ≥ 1.24, pandas ≥ 2.0, matplotlib ≥ 3.7; SciPy is deliberately not us
 | lognormal noise on strengths, σ = 0.05 | phase-ranking ρ = 0.982 (min 0.974), top-5 overlap 0.85 |
 | σ = 0.10 | ρ = 0.928 (min 0.891), top-5 overlap 0.76 |
 | σ = 0.25 | ρ = 0.708 (min 0.597), top-5 overlap 0.55 |
-| high-phase quantile 0.60 / 0.70 / 0.75 / 0.80 | F1 0.776 / 0.789 / 0.813 / 0.759 |
+| high-phase quantile 0.60 / 0.70 / 0.75 / 0.80 | F1 0.784 / 0.800 / 0.733 / 0.815 |
 | ridge α = 1 / 10 / 100 | RMSE 0.00673 / 0.00572 / 0.00585 (per-fold selection 0.00598) |
 
-Reading: the seasonal ranking is stable under realistic (≤10 %) strength error;
-the survey conclusion is insensitive to the threshold rule and to the penalty.
-At 25 % error priority order becomes indicative only. Safe sentence: "the phase
-ranking is robust to moderate strength error, while the priority list is not
-guaranteed beyond it".
+Reading: the seasonal ranking is stable under realistic (≤10 %) strength error
+and the survey conclusion is insensitive to the ridge penalty. The prescribed
+75th-percentile rule is not the F1-optimal cut (0.70 and 0.80 score higher), so
+the paper should present F1 as a secondary diagnostic and keep RMSE plus rank
+correlation as the primary evidence. At 25 % error the priority order becomes
+indicative only. Safe sentence: "the phase ranking is robust to moderate
+strength error, while the priority list is not guaranteed beyond it".
 
 ## 8. Open items (owner, before submission)
 

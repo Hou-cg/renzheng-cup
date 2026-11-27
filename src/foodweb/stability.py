@@ -31,6 +31,7 @@ def spectral_abscissa(a: np.ndarray) -> float:
 
 
 def eigenvalues(a: np.ndarray) -> np.ndarray:
+    """Complex spectrum of A, exposed for diagnostics."""
     return np.linalg.eigvals(a)
 
 
@@ -61,6 +62,7 @@ class Loop:
 
     @property
     def length(self) -> int:
+        """Number of nodes on the cycle."""
         return len(self.nodes)
 
     @property
@@ -73,6 +75,7 @@ class Loop:
         return float(abs(self.weight) ** (1.0 / self.length))
 
     def label(self, short: tuple[str, ...] = config.GUILD_SHORT) -> str:
+        """Human-readable cycle label, e.g. Phy-HF-Cil-Phy."""
         return "-".join(short[i] for i in self.nodes) + "-" + short[self.nodes[0]]
 
 
@@ -92,6 +95,7 @@ def simple_cycles(a: np.ndarray, max_len: int | None = None) -> list[Loop]:
     loops: list[Loop] = []
 
     def walk(start: int, node: int, path: list[int], product: float) -> None:
+        """Depth-first enumeration of cycles rooted at `start` (smallest node)."""
         for nxt in out_adj[node]:
             if nxt == start and len(path) >= 2:
                 k = len(path)

@@ -22,11 +22,13 @@ T0 = time.time()
 
 
 def log(msg: str) -> None:
+    """Timestamped progress line."""
     print(f"[{time.time() - T0:6.1f}s] {msg}")
 
 
 # ------------------------------------------------------------------ phase table
 def build_phase_table(d1: pd.DataFrame, mats, flux_mats, d3: pd.DataFrame, d4: pd.DataFrame) -> pd.DataFrame:
+    """Assemble the 59-row phase table: stability, reactivity, loops, totals and reference columns."""
     bio = matrices.biomass_matrix(d3)
     bio_fish = matrices.biomass_matrix(d3, include_fish=True)
     bcols = [c for c in bio.columns if c.startswith("b_")]
@@ -71,6 +73,7 @@ def build_phase_table(d1: pd.DataFrame, mats, flux_mats, d3: pd.DataFrame, d4: p
 
 
 def q1_associations(table: pd.DataFrame) -> pd.DataFrame:
+    """Rank correlations of s(A) with each aggregate, with permutation p-values."""
     rows = []
     for col, label in (("total_biomass", "total biomass (7 guilds)"),
                        ("total_biomass_fish", "total biomass (with fish)"),
@@ -118,6 +121,7 @@ def q1_change_typology(mats, flux_mats) -> pd.DataFrame:
 
 
 def q2(d1, mats, y, years):
+    """Problem 2: build both six-feature designs, validate by LOYO, audit importance."""
     out = {"metrics": {}, "predictions": None, "importance": []}
     feats = {name: features.feature_frame(mats, name) for name in ("A", "B")}
     for name, frame in feats.items():
@@ -151,6 +155,7 @@ def q2(d1, mats, y, years):
 
 
 def q3(d1, mats, y, years, bio):
+    """Problem 3: select k relationships, compare with baselines, rank survey priorities."""
     x, names, pairs = design.build_design(d1, bio)
     n_pairs, n_bg = len(pairs), 9
     pair_labels = [f"{config.GUILD_SHORT[i]}-{config.GUILD_SHORT[j]} ({i+1}->{j+1})" for i, j in pairs]
@@ -222,6 +227,7 @@ def bootstrap_q3(pred: pd.DataFrame, k: int, n_boot: int = 2000, seed: int = 0) 
 
 
 def main() -> int:
+    """Run every stage in order and write results/ plus figures/."""
     config.ensure_dirs()
     d1, d3, d4 = io_fred.read_d1(), io_fred.read_d3(), io_fred.read_d4()
     contract = io_fred.check_d1(d1)

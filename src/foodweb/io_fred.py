@@ -128,6 +128,7 @@ def read_d2(path=None) -> dict[tuple[int, int], np.ndarray]:
     rows: list[list[float]] = []
 
     def flush() -> None:
+        """Store the block collected so far, then start a new one."""
         nonlocal rows
         if current is not None and rows:
             mat = np.zeros((config.N_GUILD, config.N_GUILD), dtype=float)

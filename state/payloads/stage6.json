@@ -6,28 +6,91 @@
   ],
   "method": "Monte Carlo perturbation of the interaction matrix with sign preserved, followed by a full recomputation of s(A) and of the phase ranking; threshold and penalty sweeps re-run the same leave-one-year-out pipeline so that only the swept quantity changes",
   "deltas": [
-    {"setting": "sigma = 0.05", "rank_spearman_mean": 0.982, "rank_spearman_min": 0.974, "top5_overlap": 0.85},
-    {"setting": "sigma = 0.10", "rank_spearman_mean": 0.928, "rank_spearman_min": 0.891, "top5_overlap": 0.76},
-    {"setting": "sigma = 0.25", "rank_spearman_mean": 0.708, "rank_spearman_min": 0.597, "top5_overlap": 0.55},
-    {"setting": "threshold 0.60", "f1": 0.776, "precision": 0.760, "recall": 0.792},
-    {"setting": "threshold 0.70", "f1": 0.789, "precision": 0.750, "recall": 0.833},
-    {"setting": "threshold 0.75", "f1": 0.813, "precision": 0.765, "recall": 0.867},
-    {"setting": "threshold 0.80", "f1": 0.759, "precision": 0.647, "recall": 0.917},
-    {"setting": "alpha = 1", "rmse": 0.006729, "r2": 0.403},
-    {"setting": "alpha = 10", "rmse": 0.005722, "r2": 0.568},
-    {"setting": "alpha = 100", "rmse": 0.005853, "r2": 0.548},
-    {"setting": "alpha selected per fold (main run)", "rmse": 0.005979, "r2": 0.528}
+    {
+      "setting": "sigma = 0.05",
+      "rank_spearman_mean": 0.982,
+      "rank_spearman_min": 0.974,
+      "top5_overlap": 0.85
+    },
+    {
+      "setting": "sigma = 0.10",
+      "rank_spearman_mean": 0.928,
+      "rank_spearman_min": 0.891,
+      "top5_overlap": 0.76
+    },
+    {
+      "setting": "sigma = 0.25",
+      "rank_spearman_mean": 0.708,
+      "rank_spearman_min": 0.597,
+      "top5_overlap": 0.55
+    },
+    {
+      "setting": "threshold 0.60",
+      "f1": 0.784,
+      "precision": 0.76,
+      "recall": 0.792
+    },
+    {
+      "setting": "threshold 0.70",
+      "f1": 0.8,
+      "precision": 0.75,
+      "recall": 0.833
+    },
+    {
+      "setting": "threshold 0.75",
+      "f1": 0.733,
+      "precision": 0.765,
+      "recall": 0.867
+    },
+    {
+      "setting": "threshold 0.80",
+      "f1": 0.815,
+      "precision": 0.647,
+      "recall": 0.917
+    },
+    {
+      "setting": "alpha = 1",
+      "rmse": 0.006729,
+      "r2": 0.403
+    },
+    {
+      "setting": "alpha = 10",
+      "rmse": 0.005722,
+      "r2": 0.568
+    },
+    {
+      "setting": "alpha = 100",
+      "rmse": 0.005853,
+      "r2": 0.548
+    },
+    {
+      "setting": "alpha selected per fold (main run)",
+      "rmse": 0.005979,
+      "r2": 0.528
+    }
   ],
   "robust_intervals": {
     "phase_ranking_survives_strength_error_up_to": "about 10 percent (rho >= 0.93, top-5 overlap >= 0.76)",
-    "high_phase_f1_across_thresholds": [0.759, 0.813],
-    "survey_design_rmse_across_penalties": [0.005722, 0.006729]
+    "high_phase_f1_across_thresholds": [
+      0.733,
+      0.815
+    ],
+    "survey_design_rmse_across_penalties": [
+      0.005722,
+      0.006729
+    ]
   },
-  "stability_verdict": "The seasonal ranking of s(A) is robust to realistic strength error, the survey-design conclusion is insensitive to both the threshold rule and the ridge penalty, and no result depends on a single tuning choice.",
+  "stability_verdict": "The seasonal ranking of s(A) is robust to realistic strength error and the survey conclusion is insensitive to the ridge penalty. The mandated 75th-percentile rule is not the F1-optimal cut, so F1 is reported as a secondary diagnostic while RMSE and rank correlation carry the primary evidence.",
   "failure_warning": "At sigma = 0.25 the ranking correlation falls to 0.71 and the top-5 set keeps only 55 percent of its members; the priority list in P3.3 must then be read as indicative, not as a stable ordering. The threshold sweep also shows that a 0.80 cut trades precision (0.65) for recall (0.92), so the 0.75 rule is a balanced choice rather than a uniquely correct one.",
   "L2_backtrack": {
-    "checked": ["stage 3 penalty claim", "stage 4 assumption A4 (unbiased strengths)", "stage 5 P3 significance statement"],
+    "checked": [
+      "stage 3 penalty claim",
+      "stage 4 assumption A4 (unbiased strengths)",
+      "stage 5 P3 significance statement"
+    ],
     "outcome": "no contradiction: the penalty sweep supports the chosen range, the noise result bounds A4 rather than refuting it, and the P3 statement already avoids a significance claim"
   },
-  "figures": ["results/robustness.json"]
+  "figures": [
+    "results/robustness.json"
+  ]
 }

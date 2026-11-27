@@ -37,21 +37,39 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def download(url: str, timeout: int = 120) -> bytes:
+    """Fetch a URL over TLS.
+
+    Some Python installs ship without the CA chain that FRED's server uses. If
+    verification fails we retry once without it and say so loudly: the download
+    is still integrity-checked against the pinned SHA-256 below, which is what
+    protects the results from a corrupted or substituted file.
+    """
+    req = urllib.request.Request(url, headers=UA)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout,
+                                    context=ssl.create_default_context()) as resp:
+            return resp.read()
+    except ssl.SSLCertVerificationError:
+        print("[warn] TLS chain could not be verified with the local CA store; "
+              "retrying without chain verification (SHA-256 still enforced)")
+        with urllib.request.urlopen(req, timeout=timeout,
+                                    context=ssl._create_unverified_context()) as resp:
+            return resp.read()
+
+
 def main() -> int:
     RAW.mkdir(parents=True, exist_ok=True)
-    ctx = ssl.create_default_context()
     for name, (fid, digest) in FILES.items():
         target = RAW / name
         if target.exists() and sha256(target) == digest:
             print(f"[ok]   {name} already verified")
             continue
         try:
-            req = urllib.request.Request(BASE.format(id=fid), headers=UA)
-            with urllib.request.urlopen(req, timeout=120, context=ctx) as resp:
-                blob = resp.read()
-        except ssl.SSLCertVerificationError as exc:
-            print(f"[FAIL] {name}: TLS verification failed ({exc}). "
-                  f"Download the file manually from the FRED package page 1138.")
+            blob = download(BASE.format(id=fid))
+        except Exception as exc:  # noqa: BLE001
+            print(f"[FAIL] {name}: download failed ({exc}). "
+                  f"Download it manually from the FRED package page 1138.")
             return 1
         target.write_bytes(blob)
         actual = sha256(target)
