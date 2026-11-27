@@ -74,7 +74,7 @@
           "model": "deepseek-flash",
           "version": "2026-11-27 session",
           "use_stage": "Stage 7 / handoff documentation and figures",
-          "purpose": "generate the eleven figures, the number registry, the figure captions and the handoff document",
+          "purpose": "generate the twelve figures, the number registry, the figure captions and the handoff document",
           "paper_sections": [
             "Figures",
             "Tables",

@@ -28,7 +28,7 @@
         "model": "deepseek-flash",
         "version": "2026-11-27 session",
         "use_stage": "Stage 7 / handoff documentation and figures",
-        "purpose": "generate the eleven figures, the number registry, the figure captions and the handoff document",
+        "purpose": "generate the twelve figures, the number registry, the figure captions and the handoff document",
         "paper_sections": ["Figures", "Tables", "Appendix (code availability)"],
         "disclosure": "Conversational coding assistant. Figure captions were drafted in English by the assistant; the paper writer rewrites or approves them before submission.",
         "human_review": "Every caption statement was checked against results/NUMBERS.md; tools/check_numbers.py plus tests/test_docs.py fail the build if prose drifts from the produced values.",

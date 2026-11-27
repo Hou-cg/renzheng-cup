@@ -32,6 +32,7 @@ def build_phase_table(d1: pd.DataFrame, mats, flux_mats, d3: pd.DataFrame, d4: p
     bio = matrices.biomass_matrix(d3)
     bio_fish = matrices.biomass_matrix(d3, include_fish=True)
     bcols = [c for c in bio.columns if c.startswith("b_")]
+    missing_flux = matrices.phases_with_missing_flux(d1)
     rows = []
     for key in sorted(mats):
         a = mats[key]
@@ -52,8 +53,12 @@ def build_phase_table(d1: pd.DataFrame, mats, flux_mats, d3: pd.DataFrame, d4: p
             "n_edges": int(nz.size),
             "n_pairs": int(sum(1 for i in range(8) for j in range(i + 1, 8) if a[i, j] != 0 and a[j, i] != 0)),
             "max_abs_a": float(np.abs(nz).max()) if nz.size else 0.0,
-            "total_flux": float(np.nansum(flux)),
-            "flux_missing": bool(np.isnan(flux).any()),
+            # A phase holding a missing flux record is left out of every total
+            # carbon-flux comparison (problem statement: "Exclude this phase from
+            # comparisons of total carbon flux"); summing with nansum would have
+            # silently treated the NA as zero and kept the phase in.
+            "total_flux": (np.nan if key in missing_flux else float(np.nansum(flux))),
+            "flux_missing": bool(key in missing_flux),
             "dominant_loop3": best3.label() if best3 else "",
             "dominant_loop3_weight": best3.geometric_weight if best3 else 0.0,
         }
@@ -90,8 +95,38 @@ def q1_associations(table: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def q1_change_typology(mats, flux_mats) -> pd.DataFrame:
+def q1_by_year(table: pd.DataFrame) -> pd.DataFrame:
+    """How much of the variation in s(A) is seasonal and how much is between years.
+
+    Problem 1.2 asks for seasonal patterns *and* differences between years; this
+    table is the evidence for both. ``share_of_variance`` is the between-year sum
+    of squares divided by the total, i.e. the one-way eta squared of s(A) on year.
+    """
+    grand = table["s_A"].mean()
+    ss_between = 0.0
+    ss_within = 0.0
+    rows = []
+    for year, block in table.groupby("year"):
+        ss_between += len(block) * (block["s_A"].mean() - grand) ** 2
+        ss_within += float(((block["s_A"] - block["s_A"].mean()) ** 2).sum())
+        rows.append({
+            "year": int(year),
+            "n_phases": int(len(block)),
+            "mean_s_A": float(block["s_A"].mean()),
+            "median_s_A": float(block["s_A"].median()),
+            "sd_s_A": float(block["s_A"].std(ddof=1)),
+            "min_s_A": float(block["s_A"].min()),
+            "max_s_A": float(block["s_A"].max()),
+            "mean_reactivity": float(block["rho_crit"].mean()),
+        })
+    out = pd.DataFrame(rows)
+    out["share_of_variance"] = ss_between / (ss_between + ss_within)
+    return out
+
+
+def q1_change_typology(mats, flux_mats, missing_flux=()) -> pd.DataFrame:
     """Change between consecutive phases of the same year, in three layers."""
+    missing_flux = set(missing_flux)
     rows = []
     keys = sorted(mats)
     for a_key, b_key in zip(keys, keys[1:]):
@@ -106,7 +141,11 @@ def q1_change_typology(mats, flux_mats) -> pd.DataFrame:
         new_v = np.array([a_new[i, j] for i, j in shared])
         old_f = np.array([f_old[i, j] for i, j in shared])
         new_f = np.array([f_new[i, j] for i, j in shared])
+        # A flux exists only on the prey -> predator direction, so this mask is
+        # what keeps the allocation comparison on cells that really hold a flux.
         mask = ~(np.isnan(old_f) | np.isnan(new_f))
+        change = (np.nan if (a_key in missing_flux or b_key in missing_flux)
+                  else float(np.nansum(f_new) - np.nansum(f_old)))
         rows.append({
             "year": a_key[0], "phase_from": a_key[1], "phase_to": b_key[1],
             "links_added": len(new_edges - old_edges),
@@ -115,27 +154,59 @@ def q1_change_typology(mats, flux_mats) -> pd.DataFrame:
             "mean_abs_delta_a": float(np.mean(np.abs(new_v - old_v))) if shared else np.nan,
             "max_abs_delta_a": float(np.max(np.abs(new_v - old_v))) if shared else np.nan,
             "flux_allocation_spearman": models.spearman(old_f[mask], new_f[mask]) if mask.sum() > 3 else np.nan,
-            "total_flux_change": float(np.nansum(f_new) - np.nansum(f_old)),
+            "total_flux_change": change,
         })
     return pd.DataFrame(rows)
 
 
 def q2(d1, mats, y, years):
-    """Problem 2: build both six-feature designs, validate by LOYO, audit importance."""
-    out = {"metrics": {}, "predictions": None, "importance": []}
+    """Problem 2: build both six-feature designs, validate by LOYO, audit importance.
+
+    Three ablations are written next to the headline metrics, because a drop-one
+    table alone is misleading when the six features are strongly collinear:
+
+    * ``q2_importance.csv`` -- drop-one change in LOYO R2 (the original audit);
+    * ``q2_single.csv``     -- LOYO R2 of each feature *on its own*, which shows
+      which single statistic actually carries the signal;
+    * ``q2_alpha.csv``      -- sensitivity of both designs to the ridge penalty,
+      because the per-fold inner-LOYO selector is itself noisy on 59 phases.
+    """
+    out = {"metrics": {}, "predictions": None, "importance": [], "single": [], "alpha": []}
     feats = {name: features.feature_frame(mats, name) for name in ("A", "B")}
     for name, frame in feats.items():
         frame.to_csv(config.RESULTS / f"q2_features_{name}.csv")
-        res = models.loyo_ridge_auto(frame.to_numpy(), y, years)
+        x = frame.to_numpy()
+        res = models.loyo_ridge_auto(x, y, years)
         out["metrics"][name] = {**res.metrics, "fold_history": res.fold_history}
         out.setdefault("pred", {})[name] = res.predictions
         # drop-one importance
         base = res.metrics["r2"]
         for idx, feat in enumerate(frame.columns):
             keep = [i for i in range(frame.shape[1]) if i != idx]
-            r = models.loyo_ridge_auto(frame.to_numpy()[:, keep], y, years)
+            r = models.loyo_ridge_auto(x[:, keep], y, years)
             out["importance"].append({"approach": name, "feature": feat,
                                       "delta_r2": base - r.metrics["r2"]})
+        # single-feature ablation: how far does one feature get on its own?
+        for idx, feat in enumerate(frame.columns):
+            r = models.loyo_ridge_auto(x[:, [idx]], y, years)
+            out["single"].append({"approach": name, "feature": feat,
+                                  "rmse_single": r.metrics["rmse"],
+                                  "r2_single": r.metrics["r2"],
+                                  "spearman_single": r.metrics["spearman"]})
+        # ridge-penalty sensitivity at fixed alpha
+        for alpha in (0.1, 1.0, 10.0, 100.0):
+            r = models.loyo_ridge(x, y, years, alpha=alpha)
+            out["alpha"].append({"approach": name, "alpha": alpha,
+                                 "rmse": r.metrics["rmse"], "r2": r.metrics["r2"],
+                                 "spearman": r.metrics["spearman"]})
+    # B without both loop features: the information the compression really needs
+    frameB = feats["B"]
+    keep = [i for i, c in enumerate(frameB.columns) if c not in ("lwmax3", "lwmax_ge3")]
+    r_noloop = models.loyo_ridge_auto(frameB.to_numpy()[:, keep], y, years)
+    out["single"].append({"approach": "B", "feature": "B without loops (4 features)",
+                          "rmse_single": r_noloop.metrics["rmse"],
+                          "r2_single": r_noloop.metrics["r2"],
+                          "spearman_single": r_noloop.metrics["spearman"]})
     base_pred = np.full(len(y), np.nan)
     for tr, te in models.loyo_folds(years):
         base_pred[te] = y[tr].mean()
@@ -151,6 +222,32 @@ def q2(d1, mats, y, years):
     out["predictions"] = pred
     out["importance"] = pd.DataFrame(out["importance"])
     out["importance"].to_csv(config.RESULTS / "q2_importance.csv", index=False)
+    out["single"] = pd.DataFrame(out["single"])
+    out["single"].to_csv(config.RESULTS / "q2_single.csv", index=False)
+    out["alpha"] = pd.DataFrame(out["alpha"])
+    out["alpha"].to_csv(config.RESULTS / "q2_alpha.csv", index=False)
+
+    # where the compression fails: largest LOYO residuals of the best design
+    pred = pred.assign(resid_B=pred["pred_B"] - pred["s_true"])
+    worst = pred.reindex(pred["resid_B"].abs().sort_values(ascending=False).index).head(10)
+    worst[["year", "phase", "s_true", "pred_B", "resid_B"]].to_csv(
+        config.RESULTS / "q2_failure.csv", index=False)
+
+    # performance by held-out year (requirement: differences between years)
+    by_year = []
+    for year, block in pred.groupby("year"):
+        by_year.append({
+            "year": int(year),
+            "n_phases": int(len(block)),
+            "rmse_mean": models.rmse(block["s_true"], block["pred_mean"]),
+            "rmse_A": models.rmse(block["s_true"], block["pred_A"]),
+            "rmse_B": models.rmse(block["s_true"], block["pred_B"]),
+            "r2_A": models.r2(block["s_true"], block["pred_A"]),
+            "r2_B": models.r2(block["s_true"], block["pred_B"]),
+            "spearman_B": models.spearman(block["s_true"], block["pred_B"]),
+        })
+    out["by_year"] = pd.DataFrame(by_year)
+    out["by_year"].to_csv(config.RESULTS / "q2_by_year.csv", index=False)
     return out, feats
 
 
@@ -160,7 +257,11 @@ def q3(d1, mats, y, years, bio):
     n_pairs, n_bg = len(pairs), 9
     pair_labels = [f"{config.GUILD_SHORT[i]}-{config.GUILD_SHORT[j]} ({i+1}->{j+1})" for i, j in pairs]
     rows, preds, selections, fold_alpha = [], {}, [], {}
-    for k in (0, 3, 6, 9):
+    # The problem prescribes k = 3, 6, 9. We run the whole budget axis so that
+    # "how does the error change with k" and "is nine a knee" can be answered,
+    # and add k = 21 (every relationship surveyed) as the upper bound.
+    k_grid = list(range(0, 10)) + [n_pairs]
+    for k in k_grid:
         r = design.evaluate_strategy(x, y, years, k, n_pairs, n_bg, method="greedy")
         preds[f"k{k}"] = r["predictions"]
         fold_alpha[k] = {f["test_year"]: f["alpha"] for f in r["folds"]}
@@ -171,21 +272,27 @@ def q3(d1, mats, y, years, bio):
                                    "pair_label": pair_labels[p], "prey": pairs[p][0] + 1,
                                    "predator": pairs[p][1] + 1,
                                    "marginal_gain": fold["gains"][rank] if rank < len(fold["gains"]) else np.nan})
-    # random baseline, 100 draws per fold
+    # Random baseline, 100 draws per fold, on the same budget axis.
+    #
+    # Each draw is scored as a *pooled* RMSE over all 59 phases, exactly like the
+    # selected set. Averaging per-fold RMSEs instead would silently reweight the
+    # seven years (they hold 9, 7, 9, 8, 9, 9 and 8 phases), which is not
+    # comparable with the pool used everywhere else -- at k = 21 the two
+    # aggregations differ by ~3 %, i.e. by half of the effect being claimed.
     rng = np.random.default_rng(0)
-    for k in (3, 6, 9):
-        fold_rmse = []
-        for tr, te in models.loyo_folds(years):
-            errs = []
-            year = int(years[te][0])
-            alpha_fold = fold_alpha[k][year]
-            for _ in range(100):
+    for k in [kk for kk in k_grid if kk > 0]:
+        draw_rmse = []
+        for _ in range(100):  # one draw = one fixed set applied to every fold
+            pred = np.full(len(y), np.nan)
+            for tr, te in models.loyo_folds(years):
+                year = int(years[te][0])
+                alpha_fold = fold_alpha[k][year]
                 chosen = [int(c) for c in rng.choice(n_pairs, size=k, replace=False)]
                 cols = design._columns(chosen, n_pairs, n_bg)
                 model = models.RidgeModel(alpha_fold).fit(x[tr][:, cols], y[tr])
-                errs.append(models.rmse(y[te], model.predict(x[te][:, cols])))
-            fold_rmse.append(float(np.mean(errs)))
-        rows.append({"k": k, "method": "random", "rmse": float(np.mean(fold_rmse)),
+                pred[te] = model.predict(x[te][:, cols])
+            draw_rmse.append(models.rmse(y, pred))
+        rows.append({"k": k, "method": "random", "rmse": float(np.mean(draw_rmse)),
                      "mae": np.nan, "r2": np.nan, "spearman": np.nan,
                      "kendall": np.nan, "tp": np.nan, "fp": np.nan, "fn": np.nan,
                      "precision": np.nan, "recall": np.nan, "f1": np.nan})
@@ -247,13 +354,16 @@ def main() -> int:
 
     # Q1.1 edge list
     matrices.matrices_to_frame(mats).to_csv(config.RESULTS / "edges_long.csv", index=False)
-    typology = q1_change_typology(mats, flux_mats)
+    typology = q1_change_typology(mats, flux_mats, matrices.phases_with_missing_flux(d1))
     typology.to_csv(config.RESULTS / "q1_change_typology.csv", index=False)
     log(f"Q1 change typology: {len(typology)} consecutive pairs, "
         f"links +/- {int(typology['links_added'].sum())}/{int(typology['links_removed'].sum())}")
     assoc = q1_associations(table)
     assoc.to_csv(config.RESULTS / "q1_associations.csv", index=False)
     log("Q1 associations:\n" + assoc[["aggregate", "spearman", "p_perm"]].to_string(index=False))
+    by_year = q1_by_year(table)
+    by_year.to_csv(config.RESULTS / "q1_by_year.csv", index=False)
+    log("Q1 s(A) by year:\n" + by_year[["year", "n_phases", "mean_s_A", "median_s_A"]].to_string(index=False))
 
     y = table["s_A"].to_numpy()
     years = table["year"].to_numpy()
@@ -263,9 +373,11 @@ def main() -> int:
 
     q3m, q3pred, q3sel, q3pri = q3(d1, mats, y, years, matrices.biomass_matrix(d3))
     log("Q3 metrics:\n" + q3m[["k", "method", "rmse", "r2", "spearman", "f1"]].to_string(index=False))
-    boots = [bootstrap_q3(q3pred, k) for k in (3, 6, 9)]
+    ks_boot = sorted(int(k) for k in q3m.loc[q3m["method"] == "greedy", "k"].unique() if k > 0)
+    boots = [bootstrap_q3(q3pred, k) for k in ks_boot]
     (config.RESULTS / "q3_bootstrap.json").write_text(json.dumps(boots, indent=2), encoding="utf-8")
-    log("Q3 bootstrap: " + json.dumps(boots))
+    log("Q3 bootstrap: " + json.dumps([{k: round(v, 5) if isinstance(v, float) else v
+                                       for k, v in b.items()} for b in boots]))
 
     summary = {
         "data_contract": contract,
@@ -277,12 +389,15 @@ def main() -> int:
         },
         "s_A_range": [float(table["s_A"].min()), float(table["s_A"].max())],
         "q1_associations": assoc.to_dict(orient="records"),
+        "q1_by_year": by_year.to_dict(orient="records"),
         "q1_change_typology": {"n_pairs": int(len(typology)),
                                 "links_added": int(typology["links_added"].sum()),
                                 "links_removed": int(typology["links_removed"].sum()),
                                 "median_flux_rank_corr": float(typology["flux_allocation_spearman"].median())},
         "q2_metrics": {k: {kk: vv for kk, vv in v.items() if kk != "fold_history"}
                        for k, v in q2_out["metrics"].items()},
+        "q2_single": q2_out["single"].to_dict(orient="records"),
+        "q2_by_year": q2_out["by_year"].to_dict(orient="records"),
         "q3_metrics": q3m.to_dict(orient="records"),
         "q3_bootstrap": boots,
     }
@@ -298,18 +413,24 @@ def main() -> int:
         idx_max = int(np.argmax(y))
         made.append(figures.network_panels(
             mats, [keys[0], keys[idx_max]],
-            [f"1987 phase 1 (s={y[0]:.4f})", f"{keys[idx_max][0]} phase {keys[idx_max][1]} (s={y[idx_max]:.4f})"]))
+            [f"1987 phase 1  (s = {y[0]:.4f} d$^{{-1}}$)",
+             f"{keys[idx_max][0]} phase {keys[idx_max][1]}  (s = {y[idx_max]:.4f} d$^{{-1}}$)"]))
         made.append(figures.sa_trajectory(table))
         made.append(figures.totals_vs_sa(table, assoc))
         rho_sp = models.spearman(table["s_A"], table["rho_crit"])
         made.append(figures.reactivity_vs_sa(table, rho_sp))
         made.append(figures.loops_vs_sa(table))
-        made.append(figures.q2_importance(q2_out["importance"]))
+        made.append(figures.q2_importance(q2_out["importance"], q2_out["single"]))
         made.append(figures.q2_predictions(q2_out["predictions"]))
-        made.append(figures.q3_error_curve(q3m))
-        made.append(figures.q3_selection(q3sel))
+        made.append(figures.q3_error_curve(q3m, 0, 9))
+        # the full candidate list, so relationships that are never selected show
+        # up as zeros instead of silently disappearing from the figure
+        all_labels = [f"{config.GUILD_SHORT[i]}-{config.GUILD_SHORT[j]} ({i+1}->{j+1})"
+                      for i, j in design.candidate_pairs(d1)]
+        made.append(figures.q3_selection(q3sel, all_pairs=all_labels))
         made.append(figures.q1_change_typology_plot(typology))
         made.append(figures.q3_priority_stability(q3sel))
+        made.append(figures.by_year_panel(by_year, q2_out["by_year"]))
         log(f"figures written: {len(made)}")
     except Exception as exc:  # noqa: BLE001
         log(f"figure step skipped: {type(exc).__name__}: {exc}")
@@ -327,7 +448,11 @@ def main() -> int:
         {"number": "P2 predictions and errors", "script": "src/foodweb/run_all.py:q2",
          "output": "results/q2_metrics.json / q2_loyo_predictions.csv", "column": "-"},
         {"number": "P2 feature importance", "script": "src/foodweb/run_all.py:q2",
-         "output": "results/q2_importance.csv", "column": "delta_r2"},
+         "output": "results/q2_importance.csv / q2_single.csv", "column": "delta_r2,r2_single"},
+        {"number": "P2 error by year", "script": "src/foodweb/run_all.py:q2",
+         "output": "results/q2_by_year.csv", "column": "rmse_A,rmse_B,r2_B"},
+        {"number": "P1 s(A) by year", "script": "src/foodweb/run_all.py:q1_by_year",
+         "output": "results/q1_by_year.csv", "column": "mean_s_A,share_of_variance"},
         {"number": "P3 error versus k", "script": "src/foodweb/run_all.py:q3",
          "output": "results/q3_metrics.csv", "column": "rmse"},
         {"number": "P3 selected sets and priority", "script": "src/foodweb/run_all.py:q3",
@@ -343,12 +468,13 @@ def main() -> int:
         "fig_03": "results/phases.csv|q1_associations.csv",
         "fig_04": "results/phases.csv",
         "fig_05": "results/phases.csv",
-        "fig_06": "results/q2_importance.csv",
+        "fig_06": "results/q2_importance.csv|q2_single.csv",
         "fig_07": "results/q2_loyo_predictions.csv",
         "fig_08": "results/q3_metrics.csv",
         "fig_09": "results/q3_selection.csv",
         "fig_10": "results/q1_change_typology.csv",
         "fig_11": "results/q3_selection.csv",
+        "fig_12": "results/q1_by_year.csv|q2_by_year.csv",
     }
     manifest = [{"file": Path(p).name, "source": "src/foodweb/figures.py",
                  "data": next((v for k, v in data_map.items() if Path(p).name.startswith(k)), "")}

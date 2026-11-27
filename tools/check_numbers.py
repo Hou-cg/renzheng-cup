@@ -84,6 +84,21 @@ def build_numbers() -> list[tuple[str, str, str]]:
             ("P2 " + name, "MAE", fmt(m["mae"], 6)),
             ("P2 " + name, "R2", fmt(m["r2"], 3) if "r2" in m else "n/a"),
         ]
+    # year-level structure (Problem 1.2 "differences between years",
+    # Problem 2.2 "differences in performance between years")
+    q1_year = pd.read_csv(config.RESULTS / "q1_by_year.csv")
+    for _, row in q1_year.iterrows():
+        rows.append((f"P1 year {int(row['year'])}", "mean s(A)", fmt(float(row["mean_s_A"]), 4)))
+    rows.append(("P1 year", "variance share explained by year",
+                 fmt(float(q1_year["share_of_variance"].iloc[0]), 3)))
+    q2_year = pd.read_csv(config.RESULTS / "q2_by_year.csv")
+    for _, row in q2_year.iterrows():
+        rows.append((f"P2 year {int(row['year'])}", "R2 of B", fmt(float(row["r2_B"]), 3)))
+    # single-feature ablation: which statistic really carries the signal
+    single = pd.read_csv(config.RESULTS / "q2_single.csv")
+    for _, row in single.iterrows():
+        rows.append(("P2 single " + str(row["feature"]), "R2 alone",
+                     fmt(float(row["r2_single"]), 3)))
     for _, row in q3.iterrows():
         if row["method"] != "greedy":
             continue

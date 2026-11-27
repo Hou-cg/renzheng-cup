@@ -1,0 +1,20 @@
+# Exact versions that produced the shipped results/ and figures/ (v0.6).
+#
+# `requirements.txt` holds compatible ranges for normal use; this file pins the
+# stack the bundle was last verified on, so a reviewer can reproduce the numbers
+# rather than merely install the dependencies. Use it with:
+#
+#   pip install -r requirements.lock.txt
+#   pip install -e . --no-deps
+#
+# Verified 2026-11-27 with `python tools/env_report.py`:
+#   python 3.9.1, matplotlib render OK.
+# The original authoring environment was Python 3.12 / numpy 2.3.5 / pandas 3.0.1
+# / matplotlib 3.11.2; the model code does not depend on those newer versions,
+# so either stack reproduces the result tables (the figures are byte-stable only
+# within one matplotlib build).
+numpy==2.0.2
+pandas==2.2.3
+matplotlib==3.9.4
+openpyxl==3.1.5
+pytest==8.3.4

@@ -55,13 +55,13 @@ Copy only from this file; it is regenerated from `results/` on every run.
 
 | quantity | value |
 |---|---|
-| total carbon flux | 0.091 |
+| total carbon flux | 0.084 |
 
 ## P1 association p
 
 | quantity | value |
 |---|---|
-| total carbon flux | 0.4973 |
+| total carbon flux | 0.5307 |
 
 ## P1 association
 
@@ -129,9 +129,9 @@ Copy only from this file; it is regenerated from `results/` on every run.
 
 | quantity | value |
 |---|---|
-| RMSE | 0.004802 |
-| MAE | 0.003693 |
-| R2 | 0.696 |
+| RMSE | 0.004858 |
+| MAE | 0.003785 |
+| R2 | 0.689 |
 
 ## P2 mean_baseline
 
@@ -141,11 +141,191 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | MAE | 0.006739 |
 | R2 | -0.033 |
 
+## P1 year 1987
+
+| quantity | value |
+|---|---|
+| mean s(A) | 0.0125 |
+
+## P1 year 1988
+
+| quantity | value |
+|---|---|
+| mean s(A) | 0.0100 |
+
+## P1 year 1989
+
+| quantity | value |
+|---|---|
+| mean s(A) | 0.0153 |
+
+## P1 year 1990
+
+| quantity | value |
+|---|---|
+| mean s(A) | 0.0195 |
+
+## P1 year 1991
+
+| quantity | value |
+|---|---|
+| mean s(A) | 0.0133 |
+
+## P1 year 1992
+
+| quantity | value |
+|---|---|
+| mean s(A) | 0.0163 |
+
+## P1 year 1993
+
+| quantity | value |
+|---|---|
+| mean s(A) | 0.0162 |
+
+## P1 year
+
+| quantity | value |
+|---|---|
+| variance share explained by year | 0.100 |
+
+## P2 year 1987
+
+| quantity | value |
+|---|---|
+| R2 of B | 0.543 |
+
+## P2 year 1988
+
+| quantity | value |
+|---|---|
+| R2 of B | 0.133 |
+
+## P2 year 1989
+
+| quantity | value |
+|---|---|
+| R2 of B | 0.715 |
+
+## P2 year 1990
+
+| quantity | value |
+|---|---|
+| R2 of B | 0.797 |
+
+## P2 year 1991
+
+| quantity | value |
+|---|---|
+| R2 of B | 0.679 |
+
+## P2 year 1992
+
+| quantity | value |
+|---|---|
+| R2 of B | 0.669 |
+
+## P2 year 1993
+
+| quantity | value |
+|---|---|
+| R2 of B | 0.375 |
+
+## P2 single n_edges
+
+| quantity | value |
+|---|---|
+| R2 alone | -0.046 |
+
+## P2 single mean_abs
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.230 |
+
+## P2 single sd_abs
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.239 |
+
+## P2 single max_abs
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.139 |
+
+## P2 single sum_neg_abs
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.235 |
+
+## P2 single sum_pos
+
+| quantity | value |
+|---|---|
+| R2 alone | -0.035 |
+
+## P2 single n_pairs
+
+| quantity | value |
+|---|---|
+| R2 alone | -0.046 |
+
+## P2 single mean_pair_strength
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.238 |
+
+## P2 single max_pair_strength
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.313 |
+
+## P2 single mean_span
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.300 |
+
+## P2 single lwmax3
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.680 |
+
+## P2 single lwmax_ge3
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.681 |
+
+## P2 single B without loops (4 features)
+
+| quantity | value |
+|---|---|
+| R2 alone | 0.531 |
+
 ## P3 k=0
 
 | quantity | value |
 |---|---|
 | RMSE | 0.006868 |
+
+## P3 k=1
+
+| quantity | value |
+|---|---|
+| RMSE | 0.007398 |
+
+## P3 k=2
+
+| quantity | value |
+|---|---|
+| RMSE | 0.007420 |
 
 ## P3 k=3
 
@@ -153,11 +333,35 @@ Copy only from this file; it is regenerated from `results/` on every run.
 |---|---|
 | RMSE | 0.006917 |
 
+## P3 k=4
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006948 |
+
+## P3 k=5
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006329 |
+
 ## P3 k=6
 
 | quantity | value |
 |---|---|
 | RMSE | 0.006162 |
+
+## P3 k=7
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006217 |
+
+## P3 k=8
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006247 |
 
 ## P3 k=9
 
@@ -165,11 +369,29 @@ Copy only from this file; it is regenerated from `results/` on every run.
 |---|---|
 | RMSE | 0.005979 |
 
+## P3 k=21
+
+| quantity | value |
+|---|---|
+| RMSE | 0.005955 |
+
 ## P3 F1 k=0
 
 | quantity | value |
 |---|---|
 | F1 | 0.600 |
+
+## P3 F1 k=1
+
+| quantity | value |
+|---|---|
+| F1 | 0.581 |
+
+## P3 F1 k=2
+
+| quantity | value |
+|---|---|
+| F1 | 0.606 |
 
 ## P3 F1 k=3
 
@@ -177,11 +399,35 @@ Copy only from this file; it is regenerated from `results/` on every run.
 |---|---|
 | F1 | 0.667 |
 
+## P3 F1 k=4
+
+| quantity | value |
+|---|---|
+| F1 | 0.690 |
+
+## P3 F1 k=5
+
+| quantity | value |
+|---|---|
+| F1 | 0.750 |
+
 ## P3 F1 k=6
 
 | quantity | value |
 |---|---|
 | F1 | 0.710 |
+
+## P3 F1 k=7
+
+| quantity | value |
+|---|---|
+| F1 | 0.733 |
+
+## P3 F1 k=8
+
+| quantity | value |
+|---|---|
+| F1 | 0.733 |
 
 ## P3 F1 k=9
 
@@ -189,29 +435,93 @@ Copy only from this file; it is regenerated from `results/` on every run.
 |---|---|
 | F1 | 0.733 |
 
+## P3 F1 k=21
+
+| quantity | value |
+|---|---|
+| F1 | 0.667 |
+
+## P3 random k=1
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006868 |
+
+## P3 random k=2
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006839 |
+
 ## P3 random k=3
 
 | quantity | value |
 |---|---|
-| RMSE | 0.006588 |
+| RMSE | 0.006869 |
+
+## P3 random k=4
+
+| quantity | value |
+|---|---|
+| RMSE | 0.007065 |
+
+## P3 random k=5
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006631 |
 
 ## P3 random k=6
 
 | quantity | value |
 |---|---|
-| RMSE | 0.006426 |
+| RMSE | 0.006584 |
+
+## P3 random k=7
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006719 |
+
+## P3 random k=8
+
+| quantity | value |
+|---|---|
+| RMSE | 0.006736 |
 
 ## P3 random k=9
 
 | quantity | value |
 |---|---|
-| RMSE | 0.006366 |
+| RMSE | 0.006667 |
+
+## P3 random k=21
+
+| quantity | value |
+|---|---|
+| RMSE | 0.005955 |
 
 ## P3 exhaustive k=3
 
 | quantity | value |
 |---|---|
 | RMSE | 0.007112 |
+
+## P3 bootstrap k=1
+
+| quantity | value |
+|---|---|
+| delta RMSE | 0.00054 |
+| CI low | -0.00009 |
+| CI high | 0.00128 |
+
+## P3 bootstrap k=2
+
+| quantity | value |
+|---|---|
+| delta RMSE | 0.00057 |
+| CI low | -0.00027 |
+| CI high | 0.00152 |
 
 ## P3 bootstrap k=3
 
@@ -221,6 +531,22 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | CI low | -0.00080 |
 | CI high | 0.00100 |
 
+## P3 bootstrap k=4
+
+| quantity | value |
+|---|---|
+| delta RMSE | 0.00010 |
+| CI low | -0.00110 |
+| CI high | 0.00146 |
+
+## P3 bootstrap k=5
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00052 |
+| CI low | -0.00169 |
+| CI high | 0.00060 |
+
 ## P3 bootstrap k=6
 
 | quantity | value |
@@ -229,6 +555,22 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | CI low | -0.00193 |
 | CI high | 0.00046 |
 
+## P3 bootstrap k=7
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00063 |
+| CI low | -0.00188 |
+| CI high | 0.00058 |
+
+## P3 bootstrap k=8
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00060 |
+| CI low | -0.00188 |
+| CI high | 0.00063 |
+
 ## P3 bootstrap k=9
 
 | quantity | value |
@@ -236,6 +578,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | delta RMSE | -0.00086 |
 | CI low | -0.00204 |
 | CI high | 0.00033 |
+
+## P3 bootstrap k=21
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00090 |
+| CI low | -0.00203 |
+| CI high | 0.00014 |
 
 ## P1 phase 1987-1
 

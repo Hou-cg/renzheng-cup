@@ -11,8 +11,9 @@ food webs of eight trophic guilds (1987–1993), the code
 3. compares `s(A)` with reactivity, a second stability measure;
 4. compresses the full 8×8 network into **six features** and validates the
    compression with leave-one-year-out cross-validation;
-5. selects **k = 3, 6, 9** relationships to survey, against `k = 0` and random
-   baselines, and turns the selection into a monitoring priority list.
+5. selects which relationships to survey across the whole budget axis `k = 0..9`
+   plus `k = 21` (survey everything), against `k = 0` and random baselines, and
+   turns the selection into a monitoring priority list.
 
 Every number in `results/` is produced by a single command, and the two most
 important quantities are checked against the published values shipped with the
@@ -23,19 +24,22 @@ dataset.
 ```bash
 git clone <repository-url> && cd A-foodweb
 pip install -r requirements.txt      # numpy, pandas, matplotlib, pytest
+pip install -r requirements.lock.txt # optional: the exact stack we verified on
 python data/fetch.py                 # download + SHA-256 verify the four workbooks
-python -m foodweb.run_all            # ~20 s: results/ and figures/
-python -m pytest                     # 16 checks, ~3 s
+pip install -e . --no-deps           # optional; otherwise set PYTHONPATH=src
+python -m foodweb.run_all            # ~30 s: results/ and figures/
+python -m pytest                     # 17 checks, ~6 s
 ```
 
 `fetch.py` verifies each file against a pinned SHA-256. If the local CA store
 cannot validate FRED's certificate chain it retries once without chain
 verification and prints a warning — the hash check, not the chain, is what
-guarantees the bytes. A fresh checkout reproduces `results/` and `figures/`
-byte for byte (verified: 17/17 result files and 11/11 figures identical).
+guarantees the bytes. A clean run reproduces every table in `results/` exactly;
+the figures are byte-stable within one matplotlib build, not across versions.
 
-`python -m foodweb.run_all` needs `PYTHONPATH=src` unless the package is
-installed (`pip install -e .`). On Windows PowerShell:
+`python -m pytest` needs no environment set-up (`pytest.ini` supplies
+`pythonpath = src`). `python -m foodweb.run_all` still needs `PYTHONPATH=src`
+unless the package is installed. On Windows PowerShell:
 
 ```powershell
 $env:PYTHONPATH = "src"
@@ -65,12 +69,18 @@ least stable phase is 1990 phase 2.
 |---|---|---|
 | total biomass (7 guilds) | −0.387 | 0.0015 |
 | total biomass including fish | −0.387 | 0.0015 |
-| total carbon flux | +0.091 | 0.50 |
+| total carbon flux (58 phases) | +0.084 | 0.53 |
 | largest \|a_ij\| | +0.490 | 0.0005 |
 | number of edges | −0.033 | 0.80 |
 
 More biomass goes with *less* stable webs; carbon flux carries almost no
 signal. That is the quantitative basis for the "what totals hide" argument.
+The total-flux comparison uses 58 of the 59 phases: 1993-2 has one missing D1
+flux record and the problem statement requires excluding it.
+
+**Between years.** Year explains only **10 %** of the variance in s(A) — the
+seasonal cycle inside each year dominates. Year means run from 0.0100 (1988) to
+0.0195 (1990).
 
 **Feature compression** (leave-one-year-out):
 
@@ -78,17 +88,28 @@ signal. That is the quantitative basis for the "what totals hide" argument.
 |---|---|---|---|
 | mean predictor | 0.00885 | −0.03 | −0.22 |
 | Approach A (counts + strength distribution) | 0.00791 | 0.175 | 0.462 |
-| Approach B (pairing + trophic span + loops) | **0.00480** | **0.696** | **0.761** |
+| Approach B (pairing + trophic span + loops) | **0.00486** | **0.689** | **0.734** |
 
-**Survey design**: error falls from 0.00687 (`k=0`) to 0.00616 (`k=6`) and
-0.00598 (`k=9`); `k=3` gives no gain (0.00692). Random sets of the same size do
-worse (0.00643 at `k=6`, 0.00637 at `k=9`). The paired bootstrap gives a 92.8 %
-chance that nine readings beat none.
+One feature carries most of B: the dominant length-3 loop weight scores
+R² = 0.680 **on its own**, while all four other non-loop features together reach
+only 0.531. `results/q2_single.csv` has the full ablation, and
+`results/q2_failure.csv` lists the phases the compression gets most wrong.
+
+**Survey design**: error is 0.00687 at `k = 0`, and the selected set does *worse*
+at `k = 1..4` (up to 0.00742). It first beats both the no-reading baseline and
+random selection at **k = 5** (0.00633), then improves to 0.00616 at `k = 6`,
+0.00625 at `k = 8` and **0.00598 at `k = 9`**. Surveying all 21 relationships
+gives 0.00596 — indistinguishable from `k = 9`, so nine well-chosen readings
+recover essentially all of the information in the full matrix. Random sets of the
+same size are consistently worse (0.00658 at `k = 6`, 0.00667 at `k = 9`). The
+paired bootstrap gives a 92.8 % chance that nine readings beat none, with the
+interval still including zero.
 
 ## Layout
 
 ```
 src/foodweb/
+  __init__.py    package marker + version
   config.py      constants, guild table, paths
   io_fred.py     workbook readers + schema validation
   matrices.py    A and flux matrices, topology, biomass panel
@@ -96,13 +117,16 @@ src/foodweb/
   features.py    the two six-feature designs
   models.py      ridge, LOYO folds, Spearman/Kendall, permutation test
   design.py      k-relationship selection and LOYO evaluation
-  figures.py     eleven publication figures (matplotlib, lazy import)
+  figures.py     twelve publication figures (matplotlib, lazy import)
   run_all.py     one-command pipeline -> results/ + figures/
 tests/           contract, reference, protocol, determinism, doc drift
 tools/           environment bootstrap, diagnostics, number checker, robustness
 data/            provenance, checksums, fetch script
 results/         every reported number (CSV/JSON) + NUMBERS.md (paste source)
-figures/         eleven 300 dpi PNGs + manifest.json
+figures/         twelve 300 dpi PNGs + manifest.json
+pyproject.toml   packaging metadata (pip install -e .); setup.py is a shim for old pip
+pytest.ini       test paths + pythonpath = src
+requirements.lock.txt   the exact stack the shipped numbers were verified on
 ```
 
 ## Environment notes
@@ -119,7 +143,7 @@ figures/         eleven 300 dpi PNGs + manifest.json
 
 ## Status
 
-`v0.2` — complete numerical pipeline, eleven figures, tests, robustness sweeps
+`v0.6` — complete numerical pipeline, twelve figures, tests, robustness sweeps
 and handoff tables. Stage 8 (paper assembly) belongs to the paper writer; see
 `HANDOFF.md`.
 

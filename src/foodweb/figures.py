@@ -88,10 +88,10 @@ def network_panels(mats, keys, labels, name="fig_01_network_two_phases.png"):
         ax.axis("off")
         ax.set_title(label, fontsize=9.5)
     fig.text(0.5, 0.015,
-             "red solid: negative effect (predator suppresses prey)    "
-             "blue dashed: positive effect (prey supports predator)\n"
-             "width uses sqrt(|a$_{ij}$|) on one common scale, so the 10-40x smaller "
-             "positive strengths stay visible",
+             "red solid: a$_{ij}$ < 0, predator suppresses prey    "
+             "blue dashed: a$_{ji}$ > 0, prey supports predator\n"
+             "arrow width proportional to $\\sqrt{|a_{ij}|}$ on one common scale, so the "
+             "10-40x smaller positive strengths stay visible;  all strengths in d$^{-1}$",
              ha="center", fontsize=7.4, color=PALETTE["grey"])
     return _save(fig, name)
 
@@ -140,15 +140,22 @@ def totals_vs_sa(table, assoc, name="fig_03_totals_vs_sA.png"):
         ax.set_xlabel(xlabel)
         ax.set_ylabel("s(A)  [1/d]")
         ax.set_title(f"({letter}) Spearman rho = {rho:+.2f}", fontsize=9)
-        worst = sub.assign(resid=sub["s_A"] - sub["s_A"].mean()).reindex(
-            sub["s_A"].sub(sub["s_A"].mean()).abs().sort_values().index[-2:])
-        ax.scatter(worst[col], worst["s_A"], s=42, facecolor="none",
+        # mark the actual extremes of s(A): the most fragile and the most stable
+        # phase. Anything else invites the caption/data mismatch this replaces.
+        marks = sub.reindex([sub["s_A"].idxmax(), sub["s_A"].idxmin()])
+        ax.scatter(marks[col], marks["s_A"], s=44, facecolor="none",
                    edgecolor=PALETTE["accent"], linewidth=1.1, zorder=3)
-        for _, row in worst.iterrows():
+        for _, row in marks.iterrows():
             ax.annotate(f"{int(row['year'])}-{int(row['phase'])}",
                         xy=(row[col], row["s_A"]), xytext=(4, 5),
                         textcoords="offset points", fontsize=6.5, color=PALETTE["accent"])
-    fig.suptitle("Aggregate quantities do not determine s(A)", fontsize=10, y=1.02)
+    n_flux = int(table["total_flux"].notna().sum())
+    fig.suptitle("Aggregate quantities do not determine s(A)", fontsize=10, y=1.03)
+    fig.text(0.5, -0.06,
+             f"circled: the least stable (1990-2) and most stable (1991-9) phase.  "
+             f"Panel (b) uses {n_flux} of 59 phases: 1993-2 has one missing D1 flux record and is "
+             "excluded from total-flux comparisons, as the problem statement requires.",
+             ha="center", fontsize=6.8, color=PALETTE["grey"])
     return _save(fig, name)
 
 
@@ -183,21 +190,65 @@ def loops_vs_sa(table, name="fig_05_loops_vs_sA.png"):
     return _save(fig, name)
 
 
-def q2_importance(imp, name="fig_06_q2_feature_importance.png"):
-    """Drop-one LOYO R2 loss for each feature of both designs."""
+def q2_importance(imp, single=None, name="fig_06_q2_feature_importance.png"):
+    """What each design really uses: drop-one loss, one-feature accuracy, and the
+    accuracy that is left once the two loop features are removed.
+
+    The drop-one panel alone is easy to misread when the six features are
+    collinear: removing one feature barely moves R2 because the others absorb it.
+    Panel (c) is the honest counterweight -- it asks how far a single statistic
+    gets on its own.
+    """
     plt = _plt()
-    fig, ax = plt.subplots(figsize=(7.4, 3.4))
-    feats = list(dict.fromkeys(imp["feature"]))
-    y = np.arange(len(feats))
-    for offset, approach, color in ((-0.2, "A", "#c0392b"), (0.2, "B", "#2471a3")):
-        vals = [imp[(imp["approach"] == approach) & (imp["feature"] == f)]["delta_r2"].mean()
-                for f in feats]
-        ax.barh(y + offset, vals, height=0.38, color=color, label=f"Approach {approach}")
-    ax.set_yticks(y)
-    ax.set_yticklabels(feats, fontsize=8)
-    ax.set_xlabel("drop-one change in LOYO R$^2$ (loss when removed)")
-    ax.legend(frameon=False, fontsize=8)
-    ax.set_title("Which of the six features carries the signal")
+    cols = [("A", "#c0392b", "a"), ("B", "#2471a3", "b")]
+    fig, axes = plt.subplots(1, 3, figsize=(11.8, 3.6))
+    fig.subplots_adjust(wspace=0.62)
+
+    for ax, (approach, color, letter) in zip(axes[:2], cols):
+        sub = imp[imp["approach"] == approach].sort_values("delta_r2")
+        y = np.arange(len(sub))
+        ax.barh(y, sub["delta_r2"], height=0.62, color=color)
+        ax.axvline(0, color="#2c3e50", lw=0.7)
+        ax.set_yticks(y)
+        ax.set_yticklabels(sub["feature"], fontsize=7.5)
+        ax.set_xlabel("change in LOYO R$^2$ when removed\n(negative = removing it helps)", fontsize=7.4)
+        ax.set_title(f"({letter}) Approach {approach}: drop-one", fontsize=9)
+
+    ax = axes[2]
+    if single is not None:
+        sub = single.sort_values("r2_single")
+        y = np.arange(len(sub))
+        colors = []
+        for a, f in zip(sub["approach"], sub["feature"]):
+            colors.append(PALETTE["grey"] if "without" in str(f)
+                          else ("#c0392b" if a == "A" else "#2471a3"))
+        ax.barh(y, sub["r2_single"], height=0.62, color=colors)
+        ax.axvline(0, color="#2c3e50", lw=0.7)
+        ax.set_yticks(y)
+        labels = list(sub["feature"])
+        ax.set_yticklabels(labels, fontsize=6.8)
+        for tick, a in zip(ax.get_yticklabels(), sub["approach"]):
+            tick.set_color("#c0392b" if a == "A" else "#2471a3")
+        ax.set_xlabel("LOYO R$^2$ of this feature used alone", fontsize=7.4)
+        ax.set_title("(c) one-feature accuracy", fontsize=9)
+        span = max(0.2, float(sub["r2_single"].max()))
+        ax.set_xlim(min(-0.1, float(sub["r2_single"].min()) - 0.08), span * 1.28)
+        for yi, val in enumerate(sub["r2_single"]):
+            if val >= 0:
+                ax.text(val + span * 0.03, yi, f"{val:+.2f}", va="center", ha="left",
+                        fontsize=6, color="#2c3e50")
+            else:
+                ax.text(val - span * 0.03, yi, f"{val:+.2f}", va="center", ha="right",
+                        fontsize=6, color="#2c3e50")
+        from matplotlib.patches import Patch
+        ax.legend(handles=[Patch(color="#c0392b", label="Approach A"),
+                           Patch(color="#2471a3", label="Approach B"),
+                           Patch(color=PALETTE["grey"], label="B without loops")],
+                  frameon=False, fontsize=6.4, loc="lower right")
+    fig.text(0.5, -0.10,
+             "Removing one of six collinear features barely moves R$^2$ because the rest absorb it "
+             "(panels a, b); panel (c) shows which single statistic actually carries the signal.",
+             ha="center", fontsize=6.8, color=PALETTE["grey"])
     return _save(fig, name)
 
 
@@ -219,39 +270,56 @@ def q2_predictions(pred, name="fig_07_q2_pred_vs_true.png"):
                 transform=ax.transAxes, va="top", fontsize=7.2, color=color)
         ax.set_title(f"({letter}) {label}", fontsize=9)
         ax.set_xlabel("true s(A)  [1/d]")
-    axes[0].set_ylabel("LOYO prediction")
+    axes[0].set_ylabel("LOYO prediction of s(A)  [1/d]")
     return _save(fig, name)
 
 
-def q3_error_curve(metrics, name="fig_08_q3_error_vs_k.png"):
-    """LOYO error as a function of the survey budget, with both baselines."""
+def q3_error_curve(metrics, kmin=0, kmax=9, name="fig_08_q3_error_vs_k.png"):
+    """LOYO error as a function of the survey budget, with both baselines.
+
+    The whole budget axis k = 0..9 is drawn, because the prescribed points
+    {0, 3, 6, 9} alone cannot show whether nine readings is a knee or just the
+    largest budget tested.
+    """
     plt = _plt()
-    fig, ax = plt.subplots(figsize=(4.8, 3.4))
+    fig, ax = plt.subplots(figsize=(5.6, 3.6))
     for method, color, marker, label in (
         ("greedy", "#1f4e79", "o", "selected set"),
         ("random", PALETTE["grey"], "s", "random set (mean of 100)"),
     ):
-        sub = metrics[metrics["method"] == method].sort_values("k")
+        sub = metrics[(metrics["method"] == method) &
+                      (metrics["k"] >= kmin) & (metrics["k"] <= kmax)].sort_values("k")
         if sub.empty:
             continue
-        ax.plot(sub["k"], sub["rmse"], marker=marker, color=color, lw=1.3, label=label)
+        ax.plot(sub["k"], sub["rmse"], marker=marker, color=color, lw=1.3, label=label, ms=4)
     k0 = metrics[(metrics["method"] == "greedy") & (metrics["k"] == 0)]
     if not k0.empty:
-        ax.axhline(float(k0["rmse"].iloc[0]), ls="--", lw=0.9, color=PALETTE["neg"],
-                   label="k = 0 baseline")
         base = float(k0["rmse"].iloc[0])
-        for k in (6, 9):
+        ax.axhline(base, ls="--", lw=0.9, color=PALETTE["neg"], label="k = 0 baseline")
+        for k in (1, 2, 3, 4, 6, 9):
             row = metrics[(metrics["method"] == "greedy") & (metrics["k"] == k)]
             if row.empty:
                 continue
             value = float(row["rmse"].iloc[0])
-            ax.annotate(f"{(value / base - 1) * 100:+.0f}%", xy=(k, value), xytext=(6, -12),
-                        textcoords="offset points", fontsize=7.6, color="#1f4e79")
-    ax.set_xticks([0, 3, 6, 9])
+            ax.annotate(f"{(value / base - 1) * 100:+.0f}%", xy=(k, value),
+                        xytext=(0, 9 if value > base else -15), textcoords="offset points",
+                        fontsize=7.2, ha="center", color="#1f4e79", clip_on=False)
+        # mark where the selected set first beats both baselines
+        sub = metrics[(metrics["method"] == "greedy") & (metrics["k"] >= 1)].sort_values("k")
+        rnd = metrics[metrics["method"] == "random"].set_index("k")["rmse"]
+        beat = [int(k) for k, v in zip(sub["k"], sub["rmse"])
+                if v < base and k in rnd.index and v < float(rnd.loc[k])]
+        if beat:
+            ax.axvline(min(beat), color="#117a65", lw=0.8, ls=":", zorder=0)
+            ax.annotate(f"first budget that beats\nboth baselines: k = {min(beat)}",
+                        xy=(min(beat), base), xytext=(10, -46),
+                        textcoords="offset points", fontsize=6.6, color="#117a65")
+    ax.set_xticks(range(kmin, kmax + 1))
     ax.set_xlabel("survey items k")
     ax.set_ylabel("LOYO RMSE of s(A)  [1/d]")
-    ax.legend(frameon=False, fontsize=8)
-    ax.set_title("Value of survey information")
+    ax.margins(y=0.16)
+    ax.legend(frameon=False, fontsize=7.8, loc="upper right")
+    ax.set_title("Value of survey information", fontsize=10)
     return _save(fig, name)
 
 
@@ -328,22 +396,88 @@ def q3_priority_stability(selection, name="fig_11_selection_stability.png"):
     return _save(fig, name)
 
 
-def q3_selection(sel, name="fig_09_q3_selection_heatmap.png"):
-    """Selection frequency of each candidate relationship across k = 3, 6, 9."""
+def q3_selection(sel, all_pairs=None, ks=(3, 6, 9), name="fig_09_q3_selection_heatmap.png"):
+    """Selection frequency of every candidate relationship across k = 3, 6, 9.
+
+    ``all_pairs`` supplies the full 21-relationship candidate list. Without it the
+    rows are inferred from the selection table, which silently drops the
+    relationships that are never chosen -- exactly the ones a monitoring plan
+    should tell you to skip. ``ks`` keeps the figure on the three prescribed
+    budgets even though the underlying table covers the whole axis.
+    """
     plt = _plt()
-    pairs = sorted(sel["pair_label"].unique())
-    ks = sorted(sel["k"].unique())
+    pairs = sorted(set(all_pairs) if all_pairs is not None else set(sel["pair_label"]))
+    ks = [k for k in ks if k in set(sel["k"])]
     mat = np.zeros((len(pairs), len(ks)))
     for j, k in enumerate(ks):
         counts = sel[sel["k"] == k]["pair_label"].value_counts()
         for i, p in enumerate(pairs):
             mat[i, j] = counts.get(p, 0)
-    fig, ax = plt.subplots(figsize=(4.2, 5.2))
-    im = ax.imshow(mat, aspect="auto", cmap="YlGnBu", vmin=0, vmax=max(1, mat.max()))
+    fig, ax = plt.subplots(figsize=(4.4, 6.0))
+    im = ax.imshow(mat, aspect="auto", cmap="YlGnBu", vmin=0, vmax=len(sel["fold_year"].unique()))
     ax.set_xticks(range(len(ks)))
     ax.set_xticklabels([f"k={k}" for k in ks])
     ax.set_yticks(range(len(pairs)))
-    ax.set_yticklabels(pairs, fontsize=7)
-    ax.set_title("How often a relationship is selected\nacross the seven folds", fontsize=9)
-    fig.colorbar(im, ax=ax, shrink=0.7, label="folds selected")
+    ax.set_yticklabels(pairs, fontsize=6.6)
+    for i in range(len(pairs)):
+        for j in range(len(ks)):
+            if mat[i, j] == 0:
+                ax.text(j, i, "0", ha="center", va="center", fontsize=6,
+                        color=PALETTE["grey"])
+    ax.set_title("How often a relationship is selected\nacross the seven folds "
+                 f"(all {len(pairs)} candidates)", fontsize=9)
+    fig.colorbar(im, ax=ax, shrink=0.7, label="folds selected (of 7)")
+    return _save(fig, name)
+
+
+def by_year_panel(q1_year, q2_year, name="fig_12_by_year.png"):
+    """Between-year and within-year structure: s(A) spread and LOYO skill by year.
+
+    Covers two explicit reporting requirements at once -- "differences between
+    years" in Problem 1.2 and "differences in performance between years" in
+    Problem 2.2.
+    """
+    plt = _plt()
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.5))
+    fig.subplots_adjust(wspace=0.3)
+
+    ax = axes[0]
+    years = list(q1_year["year"])
+    mean = q1_year["mean_s_A"].to_numpy()
+    lo = q1_year["min_s_A"].to_numpy()
+    hi = q1_year["max_s_A"].to_numpy()
+    # mean bar with the full within-year min-max range, which is what the
+    # seasonal cycle actually spans; +-1 sd would visually exceed the maximum.
+    ax.bar(range(len(years)), mean, width=0.55, color="#1f4e79")
+    ax.errorbar(range(len(years)), mean,
+                yerr=[mean - lo, hi - mean], fmt="none", ecolor=PALETTE["grey"],
+                elinewidth=0.9, capsize=3)
+    ax.set_ylim(0, hi.max() * 1.18)
+    ax.set_xticks(range(len(years)))
+    ax.set_xticklabels(years, fontsize=8)
+    ax.set_ylabel("s(A)  [1/d]")
+    share = float(q1_year["share_of_variance"].iloc[0])
+    ax.set_title(f"(a) s(A) by year: mean bar, within-year min-max whisker\n"
+                 f"year explains {share:.0%} of the variance", fontsize=8.6)
+
+    ax = axes[1]
+    ax.bar([i - 0.2 for i in range(len(q2_year))], q2_year["r2_A"], width=0.36,
+           color="#c0392b", label="Approach A")
+    ax.bar([i + 0.2 for i in range(len(q2_year))], q2_year["r2_B"], width=0.36,
+           color="#2471a3", label="Approach B")
+    ax.axhline(0, color="#2c3e50", lw=0.7)
+    ax.set_xticks(range(len(q2_year)))
+    ax.set_xticklabels([int(y) for y in q2_year["year"]], fontsize=8)
+    ax.set_ylabel("LOYO R$^2$ in the held-out year")
+    ax.set_title("(b) where the six-feature designs fail", fontsize=8.8)
+    ax.legend(frameon=False, fontsize=7, loc="upper left")
+    # keep one catastrophic fold from flattening every other bar
+    floor = -0.6
+    ax.set_ylim(floor, 1.02)
+    for i, v in enumerate(q2_year["r2_A"]):
+        if v < floor:
+            ax.annotate(f"{v:+.2f}\n(off scale)", xy=(i - 0.2, floor + 0.02),
+                        xytext=(0, 0), textcoords="offset points", ha="center",
+                        va="bottom", fontsize=5.8, color="#c0392b")
+    fig.suptitle("Seasonal structure dominates; interannual differences are small", fontsize=10, y=1.02)
     return _save(fig, name)

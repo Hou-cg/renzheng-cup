@@ -41,7 +41,15 @@ def build_matrices(d1: pd.DataFrame) -> dict[tuple[int, int], np.ndarray]:
 
 
 def build_flux_matrices(d1: pd.DataFrame) -> dict[tuple[int, int], np.ndarray]:
-    """Build 8x8 carbon-flux matrices; missing flux stays NaN."""
+    """Build 8x8 carbon-flux matrices; missing flux stays NaN.
+
+    Only the prey -> predator direction carries a flux in D1, so the reverse
+    direction and every unlisted pair stay NaN. That NaN pattern is what the
+    change-typology step uses to restrict the flux-allocation comparison to
+    cells that actually hold a flux, so it must not be replaced by zeros.
+    Whether a *phase* has a missing flux record is answered from D1 directly
+    (see ``phases_with_missing_flux``), not from this matrix.
+    """
     out: dict[tuple[int, int], np.ndarray] = {}
     for (year, phase), block in d1.groupby(["year", "phase"]):
         mat = np.full((config.N_GUILD, config.N_GUILD), np.nan, dtype=float)
@@ -50,6 +58,12 @@ def build_flux_matrices(d1: pd.DataFrame) -> dict[tuple[int, int], np.ndarray]:
             mat[prey, pred] = float(r["flux"]) if pd.notna(r["flux"]) else np.nan
         out[(int(year), int(phase))] = mat
     return out
+
+
+def phases_with_missing_flux(d1: pd.DataFrame) -> set[tuple[int, int]]:
+    """Phase keys holding at least one D1 record whose carbon flux is NA."""
+    missing = d1[d1["flux"].isna()]
+    return {(int(y), int(p)) for y, p in missing[["year", "phase"]].itertuples(index=False)}
 
 
 def topology(d1: pd.DataFrame) -> np.ndarray:

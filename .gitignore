@@ -8,6 +8,11 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
+# packaging artefacts
+build/
+dist/
+*.egg-info/
+
 # local tooling created in this environment
 .pylibs/
 .wheels/

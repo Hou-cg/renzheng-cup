@@ -12,14 +12,14 @@ Repository root: `A-foodweb/`. All paths are relative to it.
 
 | Sub-problem | What we deliver | Where |
 |---|---|---|
-| P1.1 | signed weighted food-web representation, edge list, two network figures, change typology | `results/edges_long.csv`, `results/q1_change_typology.csv`, `figures/fig_01_*.png` |
-| P1.2 | `s(A)` for all 59 phases, seasonal pattern, three aggregate associations | `results/phases.csv`, `results/q1_associations.csv`, `figures/fig_02/03` |
-| P1.3 | reactivity as the second measure, rank comparison with `s(A)` | `results/phases.csv` (`rho_crit`), `figures/fig_04` |
+| P1.1 | signed weighted food-web representation, edge list, two network figures, change typology | `results/edges_long.csv`, `results/q1_change_typology.csv`, `figures/fig_01_*.png`, `figures/fig_10_*.png` |
+| P1.2 | `s(A)` for all 59 phases, seasonal pattern **and year-to-year differences**, three aggregate associations | `results/phases.csv`, `results/q1_associations.csv`, `results/q1_by_year.csv`, `figures/fig_02/03/12` |
+| P1.3 | reactivity as the second measure, rank comparison with `s(A)`, loop measure | `results/phases.csv` (`rho_crit`), `figures/fig_04/05` |
 | P2.1 | two six-feature designs | `results/q2_features_A.csv`, `q2_features_B.csv` |
-| P2.2 | LOYO validation, drop-one importance | `results/q2_metrics.json`, `q2_loyo_predictions.csv`, `q2_importance.csv`, `figures/fig_06/07` |
-| P3.1 | fixed relationship sets for k=3/6/9 | `results/q3_selection.csv` |
-| P3.2 | error versus k, baselines, bootstrap | `results/q3_metrics.csv`, `q3_bootstrap.json`, `figures/fig_08` |
-| P3.3 | monitoring priority ranking | `results/q3_priority.csv`, `figures/fig_09` |
+| P2.2 | LOYO validation, drop-one + single-feature ablation, **performance by year**, failure list | `results/q2_metrics.json`, `q2_loyo_predictions.csv`, `q2_importance.csv`, `q2_single.csv`, `q2_by_year.csv`, `q2_failure.csv`, `figures/fig_06/07/12` |
+| P3.1 | fixed relationship sets for the whole budget axis k = 0..9 plus k = 21 | `results/q3_selection.csv` |
+| P3.2 | error versus k, pooled random baseline, bootstrap | `results/q3_metrics.csv`, `q3_bootstrap.json`, `figures/fig_08` |
+| P3.3 | monitoring priority ranking | `results/q3_priority.csv`, `figures/fig_09/11` |
 
 ---
 
@@ -55,10 +55,19 @@ Repository root: `A-foodweb/`. All paths are relative to it.
 |---|---|---|
 | total biomass (7 guilds) | −0.3866 | 0.0015 |
 | total biomass including fish | −0.3866 | 0.0015 |
-| total carbon flux | +0.0906 | 0.50 |
+| total carbon flux (n = 58) | +0.0841 | 0.53 |
 | largest \|a_ij\| | +0.4895 | 0.0005 |
 | number of edges | −0.0327 | 0.80 |
 | number of linked pairs | −0.0327 | 0.80 |
+
+The total-flux test runs on 58 phases, not 59: 1993-2 holds the single missing D1
+flux record and the problem statement requires excluding that phase from
+total-flux comparisons. `phases.csv → flux_missing` is `True` for 1993-2 only,
+and `total_flux` is NaN there.
+
+**Between years** (`q1_by_year.csv`): year explains **10.0 %** of the variance in
+`s(A)`; the remaining 90 % is within-year seasonal structure. Year means run from
+0.0100 (1988) to 0.0195 (1990), and every year's maximum exceeds 0.018.
 
 **Change typology** (`q1_change_typology.csv`): 52 consecutive phase transitions,
 16 link additions, 28 link removals, median flux-allocation rank correlation
@@ -70,10 +79,59 @@ Repository root: `A-foodweb/`. All paths are relative to it.
 |---|---|---|---|---|---|
 | mean predictor | 0.008849 | 0.006739 | −0.033 | −0.216 | — |
 | Approach A | 0.007906 | 0.006136 | 0.175 | 0.462 | 0.333 |
-| **Approach B** | **0.004802** | **0.003693** | **0.696** | **0.761** | **0.582** |
+| **Approach B** | **0.004858** | **0.003785** | **0.689** | **0.734** | **0.558** |
 
 `results/q2_metrics.json`, `q2_loyo_predictions.csv`, drop-one values in
-`q2_importance.csv`.
+`q2_importance.csv`, and the two additional ablations below.
+
+**Single-feature accuracy** (`q2_single.csv`, LOYO R² with that feature alone):
+
+| Feature | R² alone |
+|---|---|
+| `lwmax_ge3` | 0.681 |
+| `lwmax3` | 0.680 |
+| B without the two loop features (4 features) | 0.531 |
+| `max_pair_strength` | 0.313 |
+| `mean_span` | 0.300 |
+| `mean_pair_strength` | 0.238 |
+| `sd_abs` | 0.239 |
+| `sum_neg_abs` | 0.235 |
+| `mean_abs` | 0.230 |
+| `max_abs` | 0.139 |
+| `n_pairs` | −0.046 |
+| `n_edges` | −0.046 |
+
+**Read this before writing the P2 section.** The drop-one table and the
+single-feature table tell different stories, and the single-feature one is the
+honest one:
+
+* One length-3 loop statistic alone reaches R² = 0.680, which is **98.7 %** of the
+  full six-feature model (0.689). The compression is effectively one feature.
+* `n_pairs` looks like the most important feature under drop-one (+0.035) but is
+  **worse than the mean predictor on its own** (R² = −0.046). It only helps in
+  combination, as a bias correction on the loop mapping. Do not claim it is
+  informative.
+* The problem forbids features "equivalent to `s(A)`", and `lwmax3` correlates
+  ρ = 0.782 / r = 0.837 with `s(A)`. It is **not** equivalent — 57 % of the
+  variance survives — and the failure mode is structured rather than random
+  (`q2_failure.csv`): the model **compresses toward the middle, over-predicting
+  the calm phases and under-predicting the fragile ones**. The six largest
+  under-predictions are 1992-5, 1990-3, 1993-4, 1990-6, 1987-1 and 1993-2 (all
+  high `s(A)`); the three largest over-predictions are 1988-2, 1989-7 and 1987-4
+  (the lowest `s(A)` in the record). So the compression preserves the ordering
+  but flattens the contrast, which is exactly why it cannot be a restatement of
+  `s(A)`. The paper should make that argument explicitly.
+
+**Performance by held-out year** (`q2_by_year.csv`, R² of B): 1990 0.797,
+1989 0.715, 1991 0.679, 1992 0.669, 1987 0.543, 1993 0.375, 1988 0.133. The hard
+years are the low-`s(A)` year (1988) and the year whose held-out range is widest
+(1993); Approach A is negative in 1987, 1988 and 1991.
+
+**Ridge penalty** (`q2_alpha.csv`): the per-fold inner-LOYO selector is noisy on
+59 phases. At a fixed penalty A reaches 0.234 (α = 1) or 0.246 (α = 10) and B
+reaches 0.698 (α = 1) or 0.689 (α = 10), so the A-versus-B gap is not an artefact
+of the penalty rule — but the drop-one numbers in `q2_importance.csv` should be
+quoted with that caveat.
 
 ### 2.4 P3 — survey design
 
@@ -90,17 +148,61 @@ counts are summed before precision/recall/F1 are computed. Re-thresholding all
 59 phases with a global quantile would leak test values into the cut and
 inflates F1 by roughly 0.08; that version is deliberately not used.
 
-Baselines (`q3_metrics.csv`): random sets give RMSE 0.006588 (k=3), 0.006426
-(k=6), 0.006366 (k=9); exhaustive k=3 search gives 0.007112 versus 0.006917 for
-greedy, i.e. greedy is not the bottleneck at that budget.
+Baselines (`q3_metrics.csv`). Both sides are now scored as a **pooled RMSE over all
+59 phases** — the random baseline previously averaged the seven per-fold RMSEs,
+which reweighted the years (they hold 9, 7, 9, 8, 9, 9, 8 phases) and made the
+baseline look better than it is by about 3 %:
 
-Paired bootstrap over phases (`q3_bootstrap.json`):
+| k | selected set | random (mean of 100) | k = 0 |
+|---|---|---|---|
+| 0 | 0.006868 | — | — |
+| 1 | 0.007398 | 0.006868 | — |
+| 2 | 0.007420 | 0.006839 | — |
+| 3 | 0.006917 | 0.006869 | — |
+| 4 | 0.006948 | 0.007065 | — |
+| 5 | **0.006329** | 0.006631 | — |
+| 6 | 0.006162 | 0.006584 | — |
+| 7 | 0.006217 | 0.006719 | — |
+| 8 | 0.006247 | 0.006736 | — |
+| 9 | **0.005979** | 0.006667 | — |
+| 21 | 0.005955 | 0.005955 | — |
+
+Three things the old four-point curve could not show:
+
+1. **At k = 1..4 the selected set is worse than doing nothing** (up to 0.007420 at
+   k = 2) *and* worse than random. Below about five readings the greedy criterion
+   picks sets that hurt.
+2. **k = 5 is the first budget that beats both baselines**, and it is already
+   most of the way to the k = 9 result.
+3. **Surveying all 21 relationships gives 0.005955 against 0.005979 at k = 9** —
+   a 0.4 % difference. Nine well-chosen readings therefore recover essentially
+   every bit of information the full matrix carries for this target. This is the
+   strongest sentence available for P3.3.
+
+Caveat for the paper: at k = 21 the design has 2·21 + 9 = 51 predictors against
+51–53 training rows, so the ridge is saturated and the k = 21 point should be
+presented as "the full-survey reference under the same estimator", not as an
+unbiased ceiling.
+
+Exhaustive k = 3 search gives 0.007112 versus 0.006917 for greedy — exhaustive is
+*worse* on the held-out phases. That is not evidence that "greedy is not the
+bottleneck"; it is evidence that the inner-LOYO selection criterion is unreliable
+at k = 3, and it supports point 1 above.
+
+Paired bootstrap over phases (`q3_bootstrap.json`, all k):
 
 | k | Δ RMSE vs k=0 | 95 % interval | share of resamples improved |
 |---|---|---|---|
+| 1 | +0.00054 | [−0.00009, +0.00128] | 5.1 % |
+| 2 | +0.00057 | [−0.00027, +0.00152] | 9.8 % |
 | 3 | +0.00007 | [−0.00080, +0.00100] | 45.2 % |
+| 4 | +0.00010 | [−0.00110, +0.00146] | 45.7 % |
+| 5 | −0.00052 | [−0.00169, +0.00060] | 80.4 % |
 | 6 | −0.00069 | [−0.00193, +0.00046] | 87.2 % |
+| 7 | −0.00063 | [−0.00188, +0.00058] | 84.3 % |
+| 8 | −0.00060 | [−0.00188, +0.00063] | 82.3 % |
 | 9 | −0.00086 | [−0.00204, +0.00033] | 92.8 % |
+| 21 | −0.00090 | [−0.00203, +0.00014] | 95.6 % |
 
 **Survey priority** (`q3_priority.csv`, from the k=9 selections over seven folds):
 
@@ -123,15 +225,16 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 |---|---|
 | `fig_01_network_two_phases.png` | **Figure 1.** Two representative seasonal phases as signed, weighted food webs. Red solid arrows are negative effects (predator on prey), blue dashed arrows are positive effects (prey on predator); width scales with √\|a_ij\| on one common scale, because positive strengths are one to two orders of magnitude smaller. The fragile phase 1990-2 (right, s = 0.0430 d⁻¹) concentrates strong negative flows from phytoplankton and ciliates into heterotrophic flagellates, which the 1987-1 phase (left, s = 0.0264 d⁻¹) does not. |
 | `fig_02_sA_trajectory.png` | **Figure 2.** Critical self-regulation `s(A)` across the 59 seasonal phases in chronological order, shaded by year. The maximum (1990-2) and minimum (1991-9) are annotated. |
-| `fig_03_totals_vs_sA.png` | **Figure 3.** `s(A)` against three aggregate descriptors. Spearman ρ is annotated in each panel; circled phases are the two with extreme `s(A)` (1990-2, 1992-2), which sit at intermediate aggregate values — no aggregate reproduces the maximum. |
-| `fig_04_reactivity_vs_sA.png` | **Figure 4.** Reactivity evaluated at the critical self-regulation, `λ_max((A − s(A)I + ·ᵀ)/2)`, against `s(A)` (a), and the induced rank comparison (b). Rank agreement is positive but far from identity, so the two measures rank phases differently. |
-| `fig_05_loops_vs_sA.png` | **Figure 5.** The dominant three-species loop weight against `s(A)`. Loop strength tracks stability closely, which is why feedback-loop features dominate the six-feature design in P2. |
-| `fig_06_q2_feature_importance.png` | **Figure 6.** Drop-one change in leave-one-year-out R² for each feature of Approach A (distributional) and Approach B (structural). Removing either loop feature from B costs the most explanatory power. |
+| `fig_03_totals_vs_sA.png` | **Figure 3.** `s(A)` against three aggregate descriptors. Spearman ρ is annotated in each panel; the circled phases are the two extremes of `s(A)`, the least stable 1990-2 and the most stable 1991-9. Neither sits at an extreme of any aggregate, so no aggregate reproduces the ranking. Panel (b) uses 58 phases because 1993-2 has the one missing flux record. |
+| `fig_04_reactivity_vs_sA.png` | **Figure 4.** Reactivity evaluated at the critical self-regulation, `λ_max(((A − s(A)I) + (A − s(A)I)ᵀ)/2)`, against `s(A)` (a), and the induced rank comparison (b). Because the diagonal shift is a pure translation, this reactivity equals `λ_max((A + Aᵀ)/2) − s(A)`; the panel therefore compares the numerical and spectral abscissae. Rank agreement is positive (ρ = +0.49) but far from identity, and every phase is strongly reactive at its own critical `d` (0.24–1.08 d⁻¹). |
+| `fig_05_loops_vs_sA.png` | **Figure 5.** The dominant three-species loop weight against `s(A)` (ρ = +0.78, r = +0.84). Loop strength tracks stability closely, which is why one loop feature alone reaches R² = 0.68 in P2. |
+| `fig_06_q2_feature_importance.png` | **Figure 6.** What each six-feature design actually uses. (a, b) Drop-one change in leave-one-year-out R²; note that most bars are negative, i.e. removing the feature *helps*, because the six features are collinear. (c) LOYO R² of each feature used on its own. `lwmax3` alone reaches 0.680 against 0.689 for all six, while `n_pairs` — the largest drop-one bar — is worse than the mean predictor on its own. |
 | `fig_07_q2_pred_vs_true.png` | **Figure 7.** Leave-one-year-out predictions against the full-matrix `s(A)` for the mean baseline (a), Approach A (b) and Approach B (c), with RMSE and R² annotated. |
-| `fig_08_q3_error_vs_k.png` | **Figure 8.** Leave-one-year-out RMSE of `s(A)` as a function of the survey budget `k`, for the selected sets (blue), the mean of 100 random sets of the same size (grey) and the no-reading baseline (dashed). Percentages are changes relative to `k = 0`. |
-| `fig_09_q3_selection_heatmap.png` | **Figure 9.** How often each of the 21 candidate relationships enters the selected set across the seven folds, for `k = 3, 6, 9`. Two fish-feeding links are selected in every fold at `k = 9`. |
+| `fig_08_q3_error_vs_k.png` | **Figure 8.** Leave-one-year-out RMSE of `s(A)` across the whole budget axis `k = 0..9`, for the selected sets (blue), the mean of 100 random sets of the same size (grey) and the no-reading baseline (dashed). Percentages are changes relative to `k = 0`. The selected set is worse than both baselines for `k ≤ 4` and first wins at `k = 5`. |
+| `fig_09_q3_selection_heatmap.png` | **Figure 9.** How often each of the **21** candidate relationships enters the selected set across the seven folds, for `k = 3, 6, 9`. Cells marked `0` are never selected and are candidates for dropping from the survey. Two fish-feeding links are selected in every fold at `k = 9`. |
 | `fig_10_change_typology.png` | **Figure 10.** What changes between consecutive phases: (a) links gained and lost over the 52 transitions (+16 / −28), (b) the rank correlation of carbon-flux allocation (median 0.81), and (c) the mean absolute change in interaction strength. Topology is the volatile layer; flux allocation is the persistent one. |
-| `fig_11_selection_stability.png` | **Figure 11.** Fold-to-fold stability of the surveyed set at `k = 6` and `k = 9`; rows are the 21 candidates, columns the seven held-out years. Four relationships are chosen in every fold at `k = 6`, while the lower rows act as fold-specific substitutes. |
+| `fig_11_selection_stability.png` | **Figure 11.** Fold-to-fold stability of the surveyed set at `k = 6` and `k = 9`; rows are the candidates that are chosen at least once, columns the seven held-out years. The same four relationships are chosen in every fold at `k = 6`, while the lower rows act as fold-specific substitutes. |
+| `fig_12_by_year.png` | **Figure 12.** Between-year and within-year structure. (a) `s(A)` by year, bars are means with ±1 sd and triangles mark each year's extremes; year explains only 10 % of the variance, so the seasonal cycle dominates. (b) LOYO R² of both six-feature designs in each held-out year; 1988 and 1993 are the hard years. |
 
 `figures/manifest.json` maps each file to its generator and data source.
 
@@ -143,21 +246,29 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 
 1. Totals do not determine stability: more biomass is associated with *lower*
    `s(A)` (ρ = −0.39, p = 0.0015); total carbon flux is essentially unrelated
-   (ρ = +0.09, p = 0.50).
+   (ρ = +0.084, p = 0.53).
 2. Structural information is what survives compression: Approach B reaches
-   R² = 0.70 under leave-one-year-out, versus 0.18 for distributional features.
-3. Surveying six to nine relationships is consistently better than surveying
-   none (87–93 % of bootstrap resamples improve), while three relationships are
-   not (45 %).
-4. Selection beats chance at equal budget: at k=9, 0.00598 versus 0.00637 for
-   random sets.
+   R² = 0.689 under leave-one-year-out, versus 0.175 for distributional features.
+   Qualify it — the structural content that survives is essentially *one*
+   statistic, the dominant length-3 loop weight (R² = 0.680 alone).
+3. Surveying five to nine relationships is consistently better than surveying
+   none for k ≥ 5 (80–93 % of bootstrap resamples improve), while one to four
+   relationships are *worse* than none (5–46 %).
+4. Selection beats chance at equal budget: at k=9, 0.00598 versus 0.00667 for
+   random sets; and nine readings match all twenty-one (0.00596).
 5. The improvement is *not* statistically significant at the 95 % level; the
    honest phrasing is "consistent improvement, interval includes zero".
 
 **Claims to avoid:**
 
-* "optimal monitoring" — the selection is greedy, and only verified against
-  exhaustive search at k=3;
+* "optimal monitoring" — the selection is greedy, and exhaustive search at k=3
+  does *worse* on the held-out phases, so the criterion is not a reliable
+  optimiser below about five readings;
+* "more monitoring is better" — at k = 1..4 the selected set is worse than the
+  no-reading baseline; the curve is not monotone;
+* "`n_pairs` / edge counts are informative" — alone they score worse than the
+  mean predictor (R² = −0.046); the drop-one table makes them look important only
+  through collinearity;
 * causal or management claims — the analysis is association and local stability;
 * ecosystem-level statements — the data are eight aggregated guilds, not species;
 * any forecast beyond 1987–1993 — the design is leave-one-year-out, not
@@ -184,12 +295,17 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 
 ```bash
 python data/fetch.py            # 4 workbooks, SHA-256 checked
-python -m foodweb.run_all       # results/ + figures/, ~20 s
-python -m pytest                # 16 checks, ~3 s
+python -m foodweb.run_all       # results/ + figures/, ~30 s
+python -m pytest                # 17 checks, ~6 s
 ```
 
 `PYTHONPATH=src` (PowerShell: `$env:PYTHONPATH="src"`). Package versions:
 numpy ≥ 1.24, pandas ≥ 2.0, matplotlib ≥ 3.7; SciPy is deliberately not used.
+
+**Last verified environment** (`tools/env_report.py`, v0.6 run): Python 3.9.1,
+numpy 2.0.2, pandas 2.2.3, matplotlib 3.9.4, openpyxl 3.1.5. The requirements file
+is lower-bounded rather than pinned, so a rerun on a different stack is expected
+to agree numerically but not necessarily byte for byte.
 
 ---
 
@@ -211,10 +327,37 @@ correlation as the primary evidence. At 25 % error the priority order becomes
 indicative only. Safe sentence: "the phase ranking is robust to moderate
 strength error, while the priority list is not guaranteed beyond it".
 
-## 8. TODO status (closed)
+## 8. Status at v0.6
+
+### 8.1 Closed
 
 | Item | Status | Where |
 |---|---|---|
-| Abstract / body numbers must never be retyped | **closed** — `results/NUMBERS.md` is the only paste source, and `tools/check_numbers.py` fails if any 4+ decimal value in `README.md` or `HANDOFF.md` is not a rounding of a produced result | `tests/test_docs.py` runs the same check in CI |
+| Abstract / body numbers must never be retyped | **closed** — `results/NUMBERS.md` (148 values) is the only paste source, and `tools/check_numbers.py` fails if any 4+ decimal value in `README.md` or `HANDOFF.md` is not a rounding of a produced result | `tests/test_docs.py` runs the same check |
 | AI-use disclosure | **closed for the coding side** — three ledger entries (stages 0–2, 3–6, 7) with purpose, affected paper sections and human review are in `state/decision_log.json → compliance.ai_usage` | the paper writer decides the final wording and whether the contest requires it |
-| Optional second measure: unequal self-regulation | **decided against** — reactivity already satisfies the prompt's "additional stability measure", while unequal `d` would require weights with no data-backed source; the prompt demands stating where the weights come from, so adding it late would weaken rather than strengthen the argument | rationale recorded in the model evaluation (stage 7) |
+| Optional second measure: unequal self-regulation | **decided against** — reactivity already satisfies the prompt's "additional stability measure", while unequal `d` would require weights with no data-backed source | rationale recorded in the model evaluation (stage 7) |
+| Full budget axis k = 0..9 plus k = 21 | **closed** — see §2.4 | `results/q3_metrics.csv` |
+| Year-level reporting for P1.2 and P2.2 | **closed** — see §2.2 and §2.3 | `q1_by_year.csv`, `q2_by_year.csv`, `fig_12` |
+| Feature-importance contradiction (loop caption vs table) | **closed** — the caption was wrong, not the table; `fig_06` now shows drop-one *and* single-feature accuracy | §2.3 |
+
+### 8.2 The P2-versus-P3 question, answered
+
+A referee's first objection will be "Approach B reaches R² = 0.689 with six
+features, yet Problem 3 needs nine measured relationships to reach RMSE 0.00598 —
+how can the compression beat the measurement?" It does not; the two numbers
+measure different things, and the k = 21 row proves it.
+
+* **P2** is allowed to compute its features from the *complete* matrix (validation
+  rule 2). The loop weight `lwmax3` is a function of all 21 pairs at once, so it
+  encodes the entire network in one number. Its RMSE is 0.00486.
+* **P3** may only see the k measured strengths plus background, and a loop weight
+  is not computable from a subset. Its k = 21 row — every relationship measured —
+  still scores 0.00596, *worse* than P2's six features.
+
+So the gap between 0.00486 and 0.00596 is **not** "P2 knows more". It is the cost
+of the estimator: 51 raw strengths fitted by ridge versus six engineered
+statistics. The honest sentence is "a single structural statistic is a better
+functional form than the raw strength vector, not a substitute for measuring it".
+This also explains why P3's own error floor sits near 0.0060 no matter how the
+budget is spent, and why the recommendation is nine relationships rather than
+twenty-one.

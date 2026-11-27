@@ -37,7 +37,7 @@ APPROACH_B = (
     "n_pairs",
     "mean_pair_strength",
     "max_pair_strength",
-    "max_span",
+    "mean_span",
     "lwmax3",
     "lwmax_ge3",
 )
@@ -59,7 +59,16 @@ def features_approach_a(a: np.ndarray) -> dict[str, float]:
 
 
 def features_approach_b(a: np.ndarray) -> dict[str, float]:
-    """Structural features: pairing, trophic span and feedback loops."""
+    """Structural features: pairing, trophic span and feedback loops.
+
+    The trophic-span term is the *mean* span ``|i - j|`` over the linked pairs,
+    not the maximum. The maximum is 6 in every one of the 59 phases (the 1->7 /
+    2->8 pair is always present), so as a feature it has zero variance and
+    contributes exactly nothing; the mean span does vary (2.45-2.56) and is the
+    version reported here. Note that all purely topological features have very
+    little spread, because at most three of the 21 candidate relationships are
+    ever absent in a phase -- the seasonal signal lives in the strengths.
+    """
     n = a.shape[0]
     pairs = []
     for i in range(n):
@@ -72,7 +81,7 @@ def features_approach_b(a: np.ndarray) -> dict[str, float]:
         "n_pairs": float(len(pairs)),
         "mean_pair_strength": float(strengths.mean()),
         "max_pair_strength": float(strengths.max()),
-        "max_span": float(spans.max()),
+        "mean_span": float(spans.mean()),
         "lwmax3": stability.max_normalised_loop(a, (3,)),
         "lwmax_ge3": stability.max_normalised_loop(a, (3, 4, 5, 6, 7, 8)),
     }

@@ -27,7 +27,7 @@
   {
     "file": "fig_06_q2_feature_importance.png",
     "source": "src/foodweb/figures.py",
-    "data": "results/q2_importance.csv"
+    "data": "results/q2_importance.csv|q2_single.csv"
   },
   {
     "file": "fig_07_q2_pred_vs_true.png",
@@ -53,5 +53,10 @@
     "file": "fig_11_selection_stability.png",
     "source": "src/foodweb/figures.py",
     "data": "results/q3_selection.csv"
+  },
+  {
+    "file": "fig_12_by_year.png",
+    "source": "src/foodweb/figures.py",
+    "data": "results/q1_by_year.csv|q2_by_year.csv"
   }
 ]
