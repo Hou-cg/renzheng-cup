@@ -30,8 +30,10 @@ python -m pytest                   # 17 checks, including the same doc scan
 If `check_numbers.py` or `pytest` goes red after your change, **that is the system
 working, not a broken environment**. It means a document still quotes the old
 value. Fix the document; do not relax the check. The CI job fails on exactly this,
-plus one more condition: it re-runs the pipeline and fails if `results/` differs
-from what is committed.
+plus one more condition: it snapshots `results/` before the run and then requires
+`tools/compare_results.py` to report that every value agrees to 1e-9 relative. It
+is a numeric comparison, not a byte comparison — a different LAPACK build changes
+the last bits of an eigenvalue and that is not a regression.
 
 ### 2. If `pip install` fails, the environment is not broken either
 
@@ -275,8 +277,10 @@ python -m pytest                   # 17 checks
 - `results/` is the single source of truth. `README.md`, `HANDOFF*.md` and every
   caption must trace back to it; `check_numbers.py` enforces this and CI fails on
   drift.
-- The CI workflow additionally re-runs the pipeline and fails if `results/` changed
-  after a clean run, so a stale table cannot be committed.
+- The CI workflow additionally re-runs the pipeline and compares the fresh tables
+  against a snapshot of the committed ones with `tools/compare_results.py`
+  (1e-9 relative, numeric not byte-wise), so a stale table cannot be committed and
+  a platform difference in the last bits does not fail the build.
 - If you change a *definition* (a feature, a fold, a threshold), update
   `HANDOFF.md` §2 and the affected numbers together, then re-run the three
   commands above.

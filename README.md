@@ -34,8 +34,11 @@ python -m pytest                     # 17 checks, ~6 s
 `fetch.py` verifies each file against a pinned SHA-256. If the local CA store
 cannot validate FRED's certificate chain it retries once without chain
 verification and prints a warning — the hash check, not the chain, is what
-guarantees the bytes. A clean run reproduces every table in `results/` exactly;
-the figures are byte-stable within one matplotlib build, not across versions.
+guarantees the bytes. A clean run reproduces every **value** in `results/` to
+within 1e-9 relative (checked by `tools/compare_results.py`). It is not
+byte-identical: `s(A)` is a maximum real eigenvalue and the ridge fit is a linear
+solve, so a different LAPACK build rounds the last bits differently. Figures are
+byte-stable within one matplotlib build, not across versions.
 
 `python -m pytest` needs no environment set-up (`pytest.ini` supplies
 `pythonpath = src`). `python -m foodweb.run_all` still needs `PYTHONPATH=src`
@@ -147,7 +150,7 @@ requirements.lock.txt   the exact stack the shipped numbers were verified on
 
 ## Status
 
-`v0.9.1` — complete numerical pipeline, thirteen figures, tests, robustness sweeps
+`v0.9.2` — complete numerical pipeline, thirteen figures, tests, robustness sweeps
 and handoff tables. Stage 8 (paper assembly) belongs to the paper writer; see
 `HANDOFF.md`.
 

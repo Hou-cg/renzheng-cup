@@ -30,6 +30,9 @@ jobs:
       - name: Fetch the four FRED workbooks (SHA-256 verified)
         run: python data/fetch.py
 
+      - name: Snapshot the committed result tables
+        run: cp -r results "$RUNNER_TEMP/ref-results"
+
       - name: Run the pipeline
         run: python -m foodweb.run_all
 
@@ -39,11 +42,8 @@ jobs:
       - name: Tests
         run: python -m pytest -q
 
-      - name: Result tables must be reproducible
-        run: |
-          git add -A results/
-          if ! git diff --cached --quiet -- results/; then
-            echo "::error::results/ changed after a clean run - the bundle is not reproducible"
-            git diff --cached --stat -- results/
-            exit 1
-          fi
+      - name: Result tables must reproduce to numerical precision
+        # Not a byte comparison: s(A) is a max real eigenvalue and the ridge fit
+        # is a linear solve, so a different LAPACK build rounds the last bits
+        # differently. The claim is "the same numbers", not "the same bytes".
+        run: python tools/compare_results.py "$RUNNER_TEMP/ref-results" results

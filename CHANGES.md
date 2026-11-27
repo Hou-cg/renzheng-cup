@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.9.2 — reproducibility is numeric, not byte-wise
+
+Run #2 passed steps 1–8, including the pipeline, the number trace and all 17 tests,
+and failed only on the last step: *"results/ changed after a clean run"*.
+
+That step was my mistake. It asserted byte equality of the regenerated tables, but
+`s(A)` is a maximum real eigenvalue and the ridge fit is a linear solve. Both go
+through LAPACK, and a different build rounds the last few bits differently. The
+Linux runner and this Windows machine therefore disagree in the 16th digit of a
+handful of values while agreeing completely on every digit that matters. Asserting
+byte equality guaranteed a permanently red build on any machine but mine.
+
+* New `tools/compare_results.py` compares two `results/` trees properly: numeric
+  columns with `rtol=1e-9, atol=1e-12`, text columns exactly, JSON element-wise,
+  and it reports the file, column and largest discrepancy. Verified both ways —
+  a 1e-6 change is caught, a 1e-13 change is tolerated.
+* The workflow snapshots `results/` before running the pipeline and compares after,
+  instead of asking git whether the bytes moved.
+* README, `HANDOFF-model.md` §6 and the workflow comment now claim what is true:
+  the tables reproduce **numerically**, the figures are byte-stable only within one
+  matplotlib build.
+
+Everything else in run #2 was green, which is the useful part of this: dependency
+install from the lock file, the FRED download, the pipeline, the number trace and
+the test suite all work on a clean Linux runner.
+
 ## v0.9.1 — the first CI run found a missing dependency
 
 The push triggered the new workflow, and step 6 (`python -m foodweb.run_all`) failed
