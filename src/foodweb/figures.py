@@ -18,6 +18,7 @@ PALETTE = {
 
 
 def _plt():
+    """Import matplotlib lazily and apply the shared figure style."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -37,6 +38,7 @@ def _plt():
 
 
 def _save(fig, name: str) -> str:
+    """Save a figure at 300 dpi into figures/ and return its path."""
     config.ensure_dirs()
     path = config.FIGURES / name
     fig.savefig(path, bbox_inches="tight", facecolor="white")

@@ -70,6 +70,7 @@ class Selection:
 
 
 def _columns(pairs: list[int], n_pairs: int, n_background: int) -> list[int]:
+    """Column indices of the selected pairs' two strengths plus the background block."""
     cols: list[int] = []
     for p in pairs:
         cols += [2 * p, 2 * p + 1]
@@ -121,6 +122,7 @@ def high_phase_threshold(y_train: np.ndarray) -> float:
 
 
 def _binary_metrics(y_true: np.ndarray, y_pred: np.ndarray, thr: float) -> dict:
+    """Confusion counts and precision/recall/F1 for one fold at the fold's own threshold."""
     truth = y_true >= thr
     call = y_pred >= thr
     tp = int(np.sum(truth & call))

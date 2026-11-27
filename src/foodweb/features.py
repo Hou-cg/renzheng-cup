@@ -19,6 +19,7 @@ from . import stability
 
 
 def _strengths(a: np.ndarray) -> np.ndarray:
+    """Off-diagonal entries of A, i.e. all candidate effects."""
     off = ~np.eye(a.shape[0], dtype=bool)
     return a[off]
 
