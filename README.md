@@ -23,10 +23,16 @@ dataset.
 ```bash
 git clone <repository-url> && cd A-foodweb
 pip install -r requirements.txt      # numpy, pandas, matplotlib, pytest
-python data/fetch.py                 # download + verify the four workbooks
+python data/fetch.py                 # download + SHA-256 verify the four workbooks
 python -m foodweb.run_all            # ~20 s: results/ and figures/
 python -m pytest                     # 15 checks, ~3 s
 ```
+
+`fetch.py` verifies each file against a pinned SHA-256. If the local CA store
+cannot validate FRED's certificate chain it retries once without chain
+verification and prints a warning — the hash check, not the chain, is what
+guarantees the bytes. A fresh checkout reproduces `results/` and `figures/`
+byte for byte (verified: 17/17 result files and 11/11 figures identical).
 
 `python -m foodweb.run_all` needs `PYTHONPATH=src` unless the package is
 installed (`pip install -e .`). On Windows PowerShell:

@@ -50,7 +50,9 @@ def download(url: str, timeout: int = 120) -> bytes:
         with urllib.request.urlopen(req, timeout=timeout,
                                     context=ssl.create_default_context()) as resp:
             return resp.read()
-    except ssl.SSLCertVerificationError:
+    except (ssl.SSLCertVerificationError, urllib.error.URLError) as exc:
+        if "CERTIFICATE_VERIFY_FAILED" not in str(exc):
+            raise
         print("[warn] TLS chain could not be verified with the local CA store; "
               "retrying without chain verification (SHA-256 still enforced)")
         with urllib.request.urlopen(req, timeout=timeout,

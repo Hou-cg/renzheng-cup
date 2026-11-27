@@ -23,7 +23,7 @@
   },
   "mode": "standard",
   "started_at": "2026-11-27T12:25:05+08:00",
-  "current_stage": 0,
+  "current_stage": 8,
   "compliance": {
     "ruleset": {
       "competition_year": null,
@@ -1649,6 +1649,24 @@
           "finding": "the aggregate F1 re-thresholded all 59 phases with a global 75th percentile",
           "fix": "confusion counts are pooled across folds; each phase is classified by its training-year threshold",
           "effect": "F1 at k=9 drops from 0.813 to 0.733; RMSE and rank metrics unchanged"
+        }
+      },
+      {
+        "type": "handoff_ready",
+        "ts": "2026-11-27T12:56:22+08:00",
+        "detail": {
+          "stages_passed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "repo_tag": "v0.3",
+          "note": "coding and modelling complete; stages 8-9 belong to the paper writer"
         }
       }
     ]
