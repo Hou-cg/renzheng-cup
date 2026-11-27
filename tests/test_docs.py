@@ -29,3 +29,12 @@ def test_every_documented_decimal_traces_to_results():
     problems = checker.verify(rows)
     assert problems == [], "documented values not produced by results/:\n" + "\n".join(problems)
     assert len(rows) >= 50, "the canonical number block looks unexpectedly small"
+
+
+def test_committed_number_block_is_current():
+    """results/NUMBERS.md must be exactly what the pipeline would regenerate."""
+    checker = _load_checker()
+    committed = (Path(config.RESULTS) / "NUMBERS.md").read_text(encoding="utf-8")
+    assert committed == checker.render(checker.build_numbers()), (
+        "results/NUMBERS.md is stale; run python tools/check_numbers.py")
+
