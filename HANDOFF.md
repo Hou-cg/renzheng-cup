@@ -185,7 +185,7 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 ```bash
 python data/fetch.py            # 4 workbooks, SHA-256 checked
 python -m foodweb.run_all       # results/ + figures/, ~20 s
-python -m pytest                # 15 checks, ~3 s
+python -m pytest                # 16 checks, ~3 s
 ```
 
 `PYTHONPATH=src` (PowerShell: `$env:PYTHONPATH="src"`). Package versions:
@@ -211,10 +211,10 @@ correlation as the primary evidence. At 25 % error the priority order becomes
 indicative only. Safe sentence: "the phase ranking is robust to moderate
 strength error, while the priority list is not guaranteed beyond it".
 
-## 8. Open items (owner, before submission)
+## 8. TODO status (closed)
 
-| Item | Owner | Note |
+| Item | Status | Where |
 |---|---|---|
-| Abstract numbers must be re-read from `summary.json` after any rerun | paper | never retype from this file alone |
-| AI-use disclosure, if required by the competition | paper | log kept in the decision file |
-| Optional: a second stability measure beyond reactivity (unequal self-regulation) | coding | listed as future work in the model evaluation, not needed for a complete answer |
+| Abstract / body numbers must never be retyped | **closed** — `results/NUMBERS.md` is the only paste source, and `tools/check_numbers.py` fails if any 4+ decimal value in `README.md` or `HANDOFF.md` is not a rounding of a produced result | `tests/test_docs.py` runs the same check in CI |
+| AI-use disclosure | **closed for the coding side** — three ledger entries (stages 0–2, 3–6, 7) with purpose, affected paper sections and human review are in `state/decision_log.json → compliance.ai_usage` | the paper writer decides the final wording and whether the contest requires it |
+| Optional second measure: unequal self-regulation | **decided against** — reactivity already satisfies the prompt's "additional stability measure", while unequal `d` would require weights with no data-backed source; the prompt demands stating where the weights come from, so adding it late would weaken rather than strengthen the argument | rationale recorded in the model evaluation (stage 7) |

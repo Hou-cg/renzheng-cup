@@ -25,7 +25,7 @@ git clone <repository-url> && cd A-foodweb
 pip install -r requirements.txt      # numpy, pandas, matplotlib, pytest
 python data/fetch.py                 # download + SHA-256 verify the four workbooks
 python -m foodweb.run_all            # ~20 s: results/ and figures/
-python -m pytest                     # 15 checks, ~3 s
+python -m pytest                     # 16 checks, ~3 s
 ```
 
 `fetch.py` verifies each file against a pinned SHA-256. If the local CA store
@@ -98,10 +98,10 @@ src/foodweb/
   design.py      k-relationship selection and LOYO evaluation
   figures.py     eleven publication figures (matplotlib, lazy import)
   run_all.py     one-command pipeline -> results/ + figures/
-tests/           contract, reference, protocol, determinism
-tools/           environment bootstrap and diagnostics
+tests/           contract, reference, protocol, determinism, doc drift
+tools/           environment bootstrap, diagnostics, number checker, robustness
 data/            provenance, checksums, fetch script
-results/         every reported number (CSV/JSON)
+results/         every reported number (CSV/JSON) + NUMBERS.md (paste source)
 figures/         eleven 300 dpi PNGs + manifest.json
 ```
 

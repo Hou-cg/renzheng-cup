@@ -37,7 +37,55 @@
       "notes": ""
     },
     "ai_usage": null,
-    "_ai_usage_doc": "初始化为 null，要求团队核对后显式改为数组。[] 只表示确认未使用 AI；每条记录遵循 templates/shared/ai_usage_ledger.json。null 或缺失字段不得被解释为未使用。"
+    "_ai_usage_doc": "初始化为 null，要求团队核对后显式改为数组。[] 只表示确认未使用 AI；每条记录遵循 templates/shared/ai_usage_ledger.json。null 或缺失字段不得被解释为未使用。",
+    "compliance": {
+      "ai_usage": [
+        {
+          "tool": "DeepSeek Harness (AI coding agent)",
+          "model": "deepseek-flash",
+          "version": "2026-11-27 session",
+          "use_stage": "Stage 0-2 / problem scan, data contract, decomposition",
+          "purpose": "read the four workbooks, verify record counts and the missing-flux record, and draft the sub-question decomposition",
+          "paper_sections": [
+            "Data",
+            "Problem restatement"
+          ],
+          "disclosure": "Conversational coding assistant. The verbatim exchange is the session transcript held by the team; it is not reproduced here. No AI-generated prose is copied into the paper; only the reported numbers, all of which are recomputed by the committed code.",
+          "human_review": "The modeller re-read the prompt and confirmed the eight sub-questions and the data quirks against data/README.md.",
+          "adoption": "Decomposition adopted after adjusting the naive count of three problems to eight deliverable sub-questions"
+        },
+        {
+          "tool": "DeepSeek Harness (AI coding agent)",
+          "model": "deepseek-flash",
+          "version": "2026-11-27 session",
+          "use_stage": "Stage 3-6 / model implementation, validation, robustness",
+          "purpose": "implement matrix construction, s(A), reactivity, loop enumeration, ridge regression with leave-one-year-out folds, survey selection, robustness sweeps, and the test suite",
+          "paper_sections": [
+            "Methods",
+            "Results",
+            "Robustness"
+          ],
+          "disclosure": "Conversational coding assistant. All code is in src/foodweb and is exercised by 16 automated checks; the assistant also proposed and then removed a threshold-leakage bug (see state/decision_log.json events: audit_fix).",
+          "human_review": "Reproduction against the published columns (s(A) to 2.8e-6), a clean-checkout byte comparison of results and figures, and a manual audit of the fold and threshold logic.",
+          "adoption": "Kept the numpy-only implementation; rejected the mean-imputation pipeline after it measured worse at every k"
+        },
+        {
+          "tool": "DeepSeek Harness (AI coding agent)",
+          "model": "deepseek-flash",
+          "version": "2026-11-27 session",
+          "use_stage": "Stage 7 / handoff documentation and figures",
+          "purpose": "generate the eleven figures, the number registry, the figure captions and the handoff document",
+          "paper_sections": [
+            "Figures",
+            "Tables",
+            "Appendix (code availability)"
+          ],
+          "disclosure": "Conversational coding assistant. Figure captions were drafted in English by the assistant; the paper writer rewrites or approves them before submission.",
+          "human_review": "Every caption statement was checked against results/NUMBERS.md; tools/check_numbers.py plus tests/test_docs.py fail the build if prose drifts from the produced values.",
+          "adoption": "Captions treated as drafts; numbers must be re-read from results/NUMBERS.md at writing time"
+        }
+      ]
+    }
   },
   "budget": {
     "_token_usage_doc": "仅当 harness/API 暴露可观测、可核验的 token usage 时记录 tokens_used/tokens_cap；不可观测时保持 null，不估算或伪造。",
