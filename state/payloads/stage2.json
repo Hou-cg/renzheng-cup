@@ -1,0 +1,163 @@
+{
+  "decomposition": [
+    {
+      "id": "Q1.1",
+      "task": "Represent the 59 food webs and classify how they change between phases",
+      "inputs": ["D1 flux/IS records", "D3 biomass", "21 candidate relationships"],
+      "outputs": ["phase-level weighted directed graphs", "two network diagrams", "change typology with counts"],
+      "constraints": ["edge weights must be labelled (flux vs interaction strength)", "the NA-flux record must not be zero-filled"],
+      "objective": "max information per phase: (biomass vector, edge set, signed strengths)",
+      "type": "graph representation + descriptive comparison",
+      "difficulty": "easy",
+      "depends_on": []
+    },
+    {
+      "id": "Q1.2",
+      "task": "Compute s(A) for all 59 phases and test three aggregate associations",
+      "inputs": ["A matrices from Q1.1", "D3 biomass", "D4 published Real(lambda) as cross-check"],
+      "outputs": ["s(A) series by year/phase", "three association tests with counterexamples", "statement of information lost by totals"],
+      "constraints": ["diagonal zero", "unlisted entries zero", "D2/D4 only for cross-checks"],
+      "objective": "test H1: total biomass up => s(A) up; H2: total flux up => s(A) up; H3: max|a_ij| up => s(A) up",
+      "type": "eigenvalue analysis + rank correlation + hypothesis testing",
+      "difficulty": "medium",
+      "depends_on": ["Q1.1"]
+    },
+    {
+      "id": "Q1.3",
+      "task": "Define and compare one additional stability measure with s(A)",
+      "inputs": ["A matrices", "chosen self-regulation convention"],
+      "outputs": ["reactivity series", "rank comparison with s(A)", "mechanism interpretation"],
+      "constraints": ["state treatment of self-regulation", "state the norm used for perturbations", "s(A) stays the primary target"],
+      "objective": "quantify how much of the stability ranking is measure-specific",
+      "type": "spectral analysis of the symmetric part + rank statistics",
+      "difficulty": "medium",
+      "depends_on": ["Q1.1"]
+    },
+    {
+      "id": "Q2.1",
+      "task": "Construct two six-feature designs (Approach A and Approach B)",
+      "inputs": ["A matrices", "loop decomposition"],
+      "outputs": ["two 59x6 feature tables", "feature definition table"],
+      "constraints": ["at most six numeric features", "no s(A), no eigenvalues, no spectral equivalents", "identical rules for all phases"],
+      "objective": "max explained variance under six features",
+      "type": "feature engineering",
+      "difficulty": "medium",
+      "depends_on": ["Q1.1"]
+    },
+    {
+      "id": "Q2.2",
+      "task": "Validate both designs by leave-one-year-out and audit which information is essential",
+      "inputs": ["feature tables", "s(A) targets"],
+      "outputs": ["LOYO predictions", "error and ranking-agreement metrics", "drop-one importance", "failure analysis"],
+      "constraints": ["seven folds, one year out", "threshold rules use training years only", "no result columns from D4 as inputs"],
+      "objective": "min LOSO RMSE, max Spearman",
+      "type": "regularised regression + cross-validation",
+      "difficulty": "medium",
+      "depends_on": ["Q2.1", "Q1.2"]
+    },
+    {
+      "id": "Q3.1",
+      "task": "Select k=3/6/9 relationships and build the prediction model",
+      "inputs": ["training years only", "21 candidate relationships", "biomass + phase + topology"],
+      "outputs": ["fixed relationship set per k", "strategy definition", "predictions on held-out years"],
+      "constraints": ["selection fixed on training years", "only the selected k strengths readable", "same model across folds"],
+      "objective": "min LOSO RMSE for each k",
+      "type": "subset selection + penalty-regularised regression",
+      "difficulty": "hard",
+      "depends_on": ["Q2.2"]
+    },
+    {
+      "id": "Q3.2",
+      "task": "Compare with k=0 and random selection and report error versus k",
+      "inputs": ["Q3.1 predictions", "baseline definitions"],
+      "outputs": ["error-vs-k curve", "baseline table", "high-s(A) classification quality"],
+      "constraints": ["identical validation and tuning rules for all strategies", "report the sampling distribution of random sets"],
+      "objective": "attribute the error change to information rather than to tuning",
+      "type": "controlled comparison",
+      "difficulty": "medium",
+      "depends_on": ["Q3.1"]
+    },
+    {
+      "id": "Q3.3",
+      "task": "Recommend survey priorities and state model limits",
+      "inputs": ["Q3.1 selection record", "Q3.2 error curve", "loop roles"],
+      "outputs": ["ranked relationship list with ecological roles", "one-page recommendation", "conditions under which the budget is insufficient"],
+      "constraints": ["recommendation must be traceable to measured information gain"],
+      "objective": "max information gain per survey item",
+      "type": "decision rule + interpretation",
+      "difficulty": "easy",
+      "depends_on": ["Q3.1", "Q3.2"]
+    }
+  ],
+  "key_variables": [
+    {"symbol": "A", "meaning": "interaction matrix without self-regulation", "unit": "1/d", "kind": "state matrix", "appears_in": ["Q1.1-Q1.3", "Q2", "Q3"]},
+    {"symbol": "a_ij", "meaning": "effect of guild j on guild i growth rate", "unit": "1/d", "kind": "parameter (D1)", "appears_in": ["Q1", "Q2", "Q3"]},
+    {"symbol": "s(A)", "meaning": "critical common self-regulation = max Re lambda", "unit": "1/d", "kind": "derived target", "appears_in": ["Q1.2", "Q2", "Q3"]},
+    {"symbol": "d", "meaning": "common self-regulation strength", "unit": "1/d", "kind": "scenario parameter", "appears_in": ["Q1.3", "Q3"]},
+    {"symbol": "rho", "meaning": "reactivity = max eigenvalue of symmetric part of A - dI", "unit": "1/d", "kind": "derived measure", "appears_in": ["Q1.3"]},
+    {"symbol": "L_k", "meaning": "length-normalised loop weight of a k-cycle", "unit": "1/d", "kind": "derived feature", "appears_in": ["Q1.3", "Q2.1"]},
+    {"symbol": "F_ij", "meaning": "carbon flux from prey i to predator j", "unit": "mgC m^-2 d^-1", "kind": "parameter (D1)", "appears_in": ["Q1.1", "Q1.2"]},
+    {"symbol": "B_i", "meaning": "biomass of guild i", "unit": "mgC m^-2", "kind": "parameter (D3)", "appears_in": ["Q1.2", "Q3"]},
+    {"symbol": "x_q", "meaning": "feature q of a phase (q=1..6)", "unit": "mixed", "kind": "derived feature", "appears_in": ["Q2"]},
+    {"symbol": "S_k", "meaning": "selected set of k surveyed relationships", "unit": "-", "kind": "decision variable", "appears_in": ["Q3"]},
+    {"symbol": "theta", "meaning": "regression coefficients of the surrogate model", "unit": "1/d per feature unit", "kind": "fitted parameter", "appears_in": ["Q2", "Q3"]},
+    {"symbol": "tau", "meaning": "high-s(A) threshold = 75th percentile on training years", "unit": "1/d", "kind": "validation rule", "appears_in": ["Q2.2", "Q3.2"]}
+  ],
+  "key_constraints": [
+    "C1 diagonal a_ii = 0 and unlisted off-diagonal entries are zero",
+    "C2 the single NA flux is missing, not zero; that phase is excluded from total-flux comparisons only",
+    "C3 D2 is stored as the transpose of the column-vector convention and may only be used as a cross-check",
+    "C4 s(A) must be built from D1; D4 may not be used as a model input in Q2 or Q3",
+    "C5 at most six features, none of them spectral",
+    "C6 seven leave-one-year-out folds; all tuning, filtering and thresholds use training years only",
+    "C7 Q3 may read both strengths of exactly the k selected relationships; everything else is unknown",
+    "C8 phase numbers are not month numbers; no extra phases may be created from calendar dates"
+  ],
+  "objective_per_subproblem": {
+    "Q1.1": "represent each phase as (B, E, A); minimise information loss in the representation",
+    "Q1.2": "estimate s(A) exactly; then test dot{rho}(aggregate, s(A)) for aggregate in {total biomass, total flux, max|a| }",
+    "Q1.3": "choose rho such that rho captures transient amplification; quantify rank agreement with s(A) via Spearman",
+    "Q2.1": "choose x in R^6, |x|<=6, to maximise explained variance of s(A) without spectral quantities",
+    "Q2.2": "min (1/7) sum_y RMSE_y(hat{s}, s) subject to zero leakage",
+    "Q3.1": "min RMSE_{LOYO}(S_k) over |S_k| = k, selection fixed per training set",
+    "Q3.2": "compare RMSE(k) against RMSE(k=0) and E[RMSE(random k)]",
+    "Q3.3": "rank relationships by marginal information gain per survey item"
+  },
+  "data_schema": {
+    "D1_flux": {
+      "rows": 1239,
+      "columns": ["Year", "Phase new", "Prey/source", "Predator/sink", "Flux (mgC/m2/d)", "neg. IS (1/d)", "pos. IS (1/d)"],
+      "span": "1987-1993, 59 phases, 21 records per phase",
+      "missing": "1 flux value (1993 phase 2, prey 5, predator 7); both strengths there are 0",
+      "mapping": "a[prey, predator] <- neg. IS, a[predator, prey] <- pos. IS"
+    },
+    "D2_jacobian": {
+      "rows": 533,
+      "layout": "59 blocks of 8 guild rows plus a blank separator row",
+      "missing": "none inside blocks",
+      "mapping": "block equals A transposed; cross-check only"
+    },
+    "D3_biomass": {
+      "rows": 414,
+      "columns": ["Year", "New_Phases", "Guild", "Biomass (mgC/m2)", "Increase", "Decrease", "Ingestion", "Production"],
+      "missing": "guild 8 (fish) absent by design; 752 mgC/m2 is the documented published constant",
+      "mapping": "B_i per phase for guilds 1-7"
+    },
+    "D4_stability": {
+      "rows": 59,
+      "columns": ["Year", "Phase new", "Real(lambda)", "LWmax", "LWmax-3", "LW1-3-4"],
+      "missing": "sheet carries trailing empty rows; filtered on load",
+      "mapping": "s_ref and loop columns used only as cross-checks"
+    }
+  },
+  "subproblem_dependency": {
+    "Q1.1": [],
+    "Q1.2": ["Q1.1"],
+    "Q1.3": ["Q1.1"],
+    "Q2.1": ["Q1.1"],
+    "Q2.2": ["Q2.1", "Q1.2"],
+    "Q3.1": ["Q2.2"],
+    "Q3.2": ["Q3.1"],
+    "Q3.3": ["Q3.1", "Q3.2"]
+  }
+}

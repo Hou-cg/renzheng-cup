@@ -1,0 +1,10 @@
+{
+  "task_type": "A_continuous",
+  "problem": "A",
+  "stages": {
+    "5": {
+      "qi_count": 8,
+      "qi_weights": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    }
+  }
+}

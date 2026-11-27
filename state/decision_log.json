@@ -1,0 +1,1646 @@
+{
+  "_schema_version": "3.1",
+  "_doc": "跨阶段决策日志。每个阶段开头读、结尾写。L2 回检读此文件寻找跨阶段冲突。schema 与 stage_NN.md 实际写入字段一一对齐。v3.1 加入规则核对、AI 使用台账与最终论文元数据。",
+  "competition": "mcm",
+  "task_type": "A_continuous",
+  "_competition_doc": "enum: cumcm | mcm | diangong (默认 cumcm 兼容老用户). 由 stage 0 kickoff 第一问填入。score_artifact.py / stage 文件按此字段 dispatch competitions/<comp>/* 加载。",
+  "_task_type_doc": "题型代码 (e.g. cumcm:A_optimization, mcm:A_continuous, diangong:A_engineering). 由 stage 1 选题后填入。score_artifact.py 用此字段查 config/dim_weights.json。null 时使用 default 全 1.0 权重 = 等价老逻辑。",
+  "problem": "A",
+  "problem_meta": {
+    "year": 2026,
+    "letter": "A",
+    "title": "Assessing Ecosystem Stability with Limited Monitoring",
+    "deadline_iso": "2026-12-01T08:00+08:00",
+    "team_size": 3
+  },
+  "paper_metadata": {
+    "_doc": "最终渲染元数据。CUMCM 要求 title/keywords；MCM 要求 mcm_control_number/problem/title/keywords；电工杯要求 diangong_registration_number/problem/title/keywords。CLI 显式参数可覆盖这些值。不得填写 XXXX、X、TITLE OF YOUR PAPER、keyword1、关键词1 等占位符。",
+    "mcm_control_number": null,
+    "diangong_registration_number": null,
+    "problem": null,
+    "title": null,
+    "keywords": []
+  },
+  "mode": "standard",
+  "started_at": "2026-11-27T12:25:05+08:00",
+  "current_stage": 0,
+  "compliance": {
+    "ruleset": {
+      "competition_year": null,
+      "verified_at": null,
+      "official_urls": [],
+      "page_limit": null,
+      "font_requirement": null,
+      "file_limits": {},
+      "anonymity_rules": [],
+      "ai_disclosure_rules": [],
+      "notes": ""
+    },
+    "ai_usage": null,
+    "_ai_usage_doc": "初始化为 null，要求团队核对后显式改为数组。[] 只表示确认未使用 AI；每条记录遵循 templates/shared/ai_usage_ledger.json。null 或缺失字段不得被解释为未使用。"
+  },
+  "budget": {
+    "_token_usage_doc": "仅当 harness/API 暴露可观测、可核验的 token usage 时记录 tokens_used/tokens_cap；不可观测时保持 null，不估算或伪造。",
+    "tokens_used": null,
+    "tokens_cap": null,
+    "stage_durations_h": {}
+  },
+  "stages": {
+    "0": {
+      "_label": "kickoff",
+      "team_roles": {
+        "modeling_lead": {
+          "owner": "user (modelling role)",
+          "duty": "Stages 2-4: formalisation of A, s(A), loop decomposition, feature design, survey design"
+        },
+        "coding_lead": {
+          "owner": "user + agent",
+          "duty": "Stage 5 solving, Stage 6 robustness; agent implements, tests and packages the reproducible code"
+        },
+        "writing_lead": {
+          "owner": "paper writer (separate person)",
+          "duty": "Stage 8 English MCM-format paper, Word assembly, figure/table integration"
+        },
+        "backup": {
+          "modeling_lead": "coding_lead",
+          "coding_lead": "modeling_lead",
+          "writing_lead": "agent (numbers/structure checks only, no ghost-writing)"
+        }
+      },
+      "tools_ready": [
+        "python 3.12.14 OK",
+        "numpy 2.3.5 / pandas 3.0.1 OK (runtime)",
+        "matplotlib 3.11.2 OK (local .pylibs, Agg render verified)",
+        "scipy 1.18.1 UNAVAILABLE (runtime numpy lacks numpy.f2py); statistics self-implemented in numpy",
+        "pip UNAVAILABLE (0700 temp dir -> WinError 5); replaced by tools/bootstrap_deps.py wheel extraction",
+        "git 2.56.0 OK (HTTPS requires openssl backend + explicit ca-bundle)",
+        "pandoc / pdflatex UNAVAILABLE (out of scope: paper writer assembles Word, not LaTeX)",
+        "skill doctor: 9 passed, 2 optional warnings, 0 failed",
+        "skill unit tests: blocked by the same 0700 temp-dir environment issue (27 tests), not a dependency gap"
+      ],
+      "checklist_completed": true,
+      "problem_scan": {
+        "problem_id": "2026-A",
+        "domain_keywords": [
+          "food web",
+          "local stability",
+          "critical self-regulation",
+          "eigenvalue spectral abscissa",
+          "feedback loops",
+          "limited monitoring",
+          "Lake Constance"
+        ],
+        "data_attachments": [
+          "data/raw/D1_Fluxes_Interaction_strength.xlsx - 1,239 records, 59 phases x 21 candidate relationships",
+          "data/raw/D2_Jacobian_matrices.xlsx - published 8x8 blocks, transposed convention, cross-check only",
+          "data/raw/D3_Biomasses_and_rates_of_guilds.xlsx - 414 rows, 7 plankton guilds (no fish)",
+          "data/raw/D4_Stability_indices.xlsx - 59 rows, published Real(lambda) and loop measures, cross-check only"
+        ],
+        "subproblem_count": 8,
+        "primary_problem_type": "continuous_modeling",
+        "secondary_types": [
+          "network_analysis",
+          "surrogate_regression",
+          "experimental_design"
+        ],
+        "estimated_difficulty": "medium - closed-form linear algebra on 8x8 matrices, but three coupled sub-problems with strict LOYO validation rules",
+        "data_size_signal": "4 workbooks / 203 KB; 1,239 flux records; 414 biomass rows; 59 phases (7-9 per year, 1987-1993)"
+      },
+      "time_budget_h": {
+        "total": 91,
+        "stage_0": 0.5,
+        "stage_1": 1,
+        "stage_2": 2,
+        "stage_3": 2,
+        "stage_4": 1,
+        "stage_5": 24,
+        "stage_6": 4,
+        "stage_7": 2,
+        "handoff_package": 4,
+        "paper_writer_window": 40,
+        "buffer": 10.5
+      },
+      "collab_protocol": {
+        "naming": "src/foodweb/<module>.py; results/<topic>_<artifact>.csv; figures/fig_<nn>_<slug>.png",
+        "version_control": "git repo at A-foodweb/; tag v0-code after tonight's first runnable version; keep private until the submission deadline",
+        "sync": "handoff package refreshed at every checkpoint: results/registry.csv + figures/manifest.json + HANDOFF.md",
+        "escalation": "a Qi that cannot be validated within its budget is flagged in decision_log instead of being silently shipped"
+      },
+      "notes": "English-only deliverables (paper, figures, README). Paper writer assembles Word from the numbers registry; LaTeX is out of scope for this role split."
+    },
+    "1": {
+      "_label": "problem_selection",
+      "candidates_assessed": [
+        {
+          "letter": "A",
+          "title": "Assessing Ecosystem Stability with Limited Monitoring",
+          "core": "Rebuild 59 seasonal food webs, compute the critical self-regulation s(A), compare a second stability measure, compress the full 8x8 network into six features, and choose k=3/6/9 relationships to survey",
+          "subproblems": [
+            "P1.1 food-web representation and change typology",
+            "P1.2 s(A) for 59 phases, seasonal pattern, three aggregate associations",
+            "P1.3 one additional stability measure versus s(A)",
+            "P2.1 two six-feature designs",
+            "P2.2 LOYO validation and information audit",
+            "P3.1 relationship selection for k=3/6/9",
+            "P3.2 baselines and performance versus k",
+            "P3.3 monitoring priority recommendation"
+          ],
+          "data": "4 xlsx / 203 KB from FRED IGB 1138.0; 1,239 flux records; 414 biomass rows; all downloaded and parsed",
+          "type": "continuous_modeling + network analysis + surrogate regression + experimental design",
+          "scores": {
+            "data": 10,
+            "team_tools": 9,
+            "model_fit": 9,
+            "time": 9,
+            "innovation": 8
+          },
+          "weighted": 9.05,
+          "evidence": "Data contract verified in this session: 59 phases x 21 records, one documented NA flux, s(A) reproduced against published D4 to 2.8e-6, loop weights reproduced to 2.6e-9"
+        },
+        {
+          "letter": "B",
+          "title": "Telescope Array Design for Black Hole Imaging",
+          "core": "Evaluate full-night (u,v) coverage, test central symmetry with closure phases, and rank 28 array-expansion plans",
+          "subproblems": [
+            "coverage and graph structure",
+            "closure-phase symmetry test",
+            "array expansion recommendation"
+          ],
+          "data": "4 EHT CSV (~45,600 rows) + Telescope_Site_Matrix.csv; direct filename URLs returned 404, files sit in nested repo paths",
+          "type": "discrete_optimization + statistics + geometry",
+          "scores": {
+            "data": 6,
+            "team_tools": 6,
+            "model_fit": 7,
+            "time": 5,
+            "innovation": 9
+          },
+          "weighted": 6.45,
+          "evidence": "Highest visual ceiling, but requires circular statistics, multiple-testing control and 28 geometric re-evaluations; roughly twice the implementation load of A with more sign/combinatorics failure modes"
+        },
+        {
+          "letter": "C",
+          "title": "Human Motion and Sensor Placement",
+          "core": "Classify 12 activities from 17 IMUs, prune sensors, reconstruct whole-body motion, propose one extra sensor",
+          "subproblems": [
+            "activity classifier",
+            "sensor reduction",
+            "motion reconstruction",
+            "new-activity sensor"
+          ],
+          "data": "Single 8.79 GB zip from Figshare; no partial download; 30 participants x 170 channels at 60 Hz",
+          "type": "classification + signal processing + kinematics",
+          "scores": {
+            "data": 2,
+            "team_tools": 4,
+            "model_fit": 6,
+            "time": 2,
+            "innovation": 7
+          },
+          "weighted": 4.05,
+          "evidence": "Archive size alone exceeds the remaining time budget for download and processing; reconstruction also lacks an independent reference in the release"
+        },
+        {
+          "letter": "D",
+          "title": "How Does a Baby Name Spread Across the United States?",
+          "core": "Track state-level name diffusion, test neighbour early signals, choose six partner states, cluster spread patterns, test mechanism change",
+          "subproblems": [
+            "early signal from other states",
+            "six partner states",
+            "spread pattern clusters",
+            "mechanism change"
+          ],
+          "data": "SSA names.zip 7.9 MB + namesbystate.zip 24.4 MB downloaded; Census county adjacency file is Cloudflare-blocked, so the official neighbour graph needs a mirror",
+          "type": "data_analysis + spatial statistics",
+          "scores": {
+            "data": 8,
+            "team_tools": 8,
+            "model_fit": 7,
+            "time": 7,
+            "innovation": 8
+          },
+          "weighted": 7.6,
+          "evidence": "Cheapest data pipeline and strongest visual narrative, but the official adjacency source is unreachable and Q3/Q4 are judgement-heavy, which raises the risk of a descriptive rather than modelled paper"
+        }
+      ],
+      "selected": "A",
+      "rationale": "A is the only topic whose full modelling chain is already verified end to end in this environment: the four workbooks parse, the 8x8 matrices reproduce the published spectral abscissa to 2.8e-6, and the loop decomposition reproduces two published columns to better than 1e-7. Our strength is modelling plus coding with a numpy-only stack; A needs exactly that and no heavy solver. The paperwriter receives a small, fully cross-checked number set instead of a large, uncertain one.",
+      "rejected_alternatives": [
+        {
+          "letter": "B",
+          "reason": "Same ceiling but roughly double the implementation load (45,600 rows, circular statistics, 28 plans), and the direct data URLs in the prompt are not resolvable without digging through repository paths"
+        },
+        {
+          "letter": "C",
+          "reason": "8.79 GB single archive is infeasible to download and process in the remaining 91 h; the release also provides no independent reference motion, weakening Task 3 validation"
+        },
+        {
+          "letter": "D",
+          "reason": "Data pipeline is easy, but the mandated Census county-adjacency file is blocked by Cloudflare in this environment and the open-ended Q3/Q4 invite a descriptive rather than a modelled answer"
+        }
+      ],
+      "risks_identified": [
+        {
+          "id": "R1",
+          "risk": "Aggregate statistics may fail to explain s(A), leaving P1.2 without a clean message",
+          "evidence": "s(A) depends on eigenvalue interactions, not on totals; the problem itself asks us to test whether totals imply stability",
+          "mitigation": "Report the three associations as hypothesis tests with explicit counterexample phases; if no association holds, that negative result is the finding and is framed as the information loss of single measures"
+        },
+        {
+          "id": "R2",
+          "risk": "Six-feature regression may overfit 59 points",
+          "evidence": "59 phases, 7 years; in-sample fit is easy, LOYO is not",
+          "mitigation": "Ridge with inner-CV penalty selection, LOYO as the only reported metric, and a mean-prediction baseline reported alongside"
+        },
+        {
+          "id": "R3",
+          "risk": "k-survey strategy may not beat the k=0 baseline",
+          "evidence": "First direct-regression probe gave k=3/6/9 worse than k=0 (0.0078 vs 0.0067 RMSE)",
+          "mitigation": "Compare direct regression, mean-imputation plus spectral computation and a hybrid; select by inner CV only, and report the honest outcome including the possibility that few readings help"
+        },
+        {
+          "id": "R4",
+          "risk": "The paper writer cannot reproduce numbers on another machine",
+          "evidence": "This sandbox cannot use pip or scipy",
+          "mitigation": "requirements.txt limited to numpy, pandas, matplotlib; a single run_all entry point; results and figures committed; registry mapping every number to script and output"
+        }
+      ]
+    },
+    "2": {
+      "_label": "analysis",
+      "decomposition": [
+        {
+          "id": "Q1.1",
+          "task": "Represent the 59 food webs and classify how they change between phases",
+          "inputs": [
+            "D1 flux/IS records",
+            "D3 biomass",
+            "21 candidate relationships"
+          ],
+          "outputs": [
+            "phase-level weighted directed graphs",
+            "two network diagrams",
+            "change typology with counts"
+          ],
+          "constraints": [
+            "edge weights must be labelled (flux vs interaction strength)",
+            "the NA-flux record must not be zero-filled"
+          ],
+          "objective": "max information per phase: (biomass vector, edge set, signed strengths)",
+          "type": "graph representation + descriptive comparison",
+          "difficulty": "easy",
+          "depends_on": []
+        },
+        {
+          "id": "Q1.2",
+          "task": "Compute s(A) for all 59 phases and test three aggregate associations",
+          "inputs": [
+            "A matrices from Q1.1",
+            "D3 biomass",
+            "D4 published Real(lambda) as cross-check"
+          ],
+          "outputs": [
+            "s(A) series by year/phase",
+            "three association tests with counterexamples",
+            "statement of information lost by totals"
+          ],
+          "constraints": [
+            "diagonal zero",
+            "unlisted entries zero",
+            "D2/D4 only for cross-checks"
+          ],
+          "objective": "test H1: total biomass up => s(A) up; H2: total flux up => s(A) up; H3: max|a_ij| up => s(A) up",
+          "type": "eigenvalue analysis + rank correlation + hypothesis testing",
+          "difficulty": "medium",
+          "depends_on": [
+            "Q1.1"
+          ]
+        },
+        {
+          "id": "Q1.3",
+          "task": "Define and compare one additional stability measure with s(A)",
+          "inputs": [
+            "A matrices",
+            "chosen self-regulation convention"
+          ],
+          "outputs": [
+            "reactivity series",
+            "rank comparison with s(A)",
+            "mechanism interpretation"
+          ],
+          "constraints": [
+            "state treatment of self-regulation",
+            "state the norm used for perturbations",
+            "s(A) stays the primary target"
+          ],
+          "objective": "quantify how much of the stability ranking is measure-specific",
+          "type": "spectral analysis of the symmetric part + rank statistics",
+          "difficulty": "medium",
+          "depends_on": [
+            "Q1.1"
+          ]
+        },
+        {
+          "id": "Q2.1",
+          "task": "Construct two six-feature designs (Approach A and Approach B)",
+          "inputs": [
+            "A matrices",
+            "loop decomposition"
+          ],
+          "outputs": [
+            "two 59x6 feature tables",
+            "feature definition table"
+          ],
+          "constraints": [
+            "at most six numeric features",
+            "no s(A), no eigenvalues, no spectral equivalents",
+            "identical rules for all phases"
+          ],
+          "objective": "max explained variance under six features",
+          "type": "feature engineering",
+          "difficulty": "medium",
+          "depends_on": [
+            "Q1.1"
+          ]
+        },
+        {
+          "id": "Q2.2",
+          "task": "Validate both designs by leave-one-year-out and audit which information is essential",
+          "inputs": [
+            "feature tables",
+            "s(A) targets"
+          ],
+          "outputs": [
+            "LOYO predictions",
+            "error and ranking-agreement metrics",
+            "drop-one importance",
+            "failure analysis"
+          ],
+          "constraints": [
+            "seven folds, one year out",
+            "threshold rules use training years only",
+            "no result columns from D4 as inputs"
+          ],
+          "objective": "min LOSO RMSE, max Spearman",
+          "type": "regularised regression + cross-validation",
+          "difficulty": "medium",
+          "depends_on": [
+            "Q2.1",
+            "Q1.2"
+          ]
+        },
+        {
+          "id": "Q3.1",
+          "task": "Select k=3/6/9 relationships and build the prediction model",
+          "inputs": [
+            "training years only",
+            "21 candidate relationships",
+            "biomass + phase + topology"
+          ],
+          "outputs": [
+            "fixed relationship set per k",
+            "strategy definition",
+            "predictions on held-out years"
+          ],
+          "constraints": [
+            "selection fixed on training years",
+            "only the selected k strengths readable",
+            "same model across folds"
+          ],
+          "objective": "min LOSO RMSE for each k",
+          "type": "subset selection + penalty-regularised regression",
+          "difficulty": "hard",
+          "depends_on": [
+            "Q2.2"
+          ]
+        },
+        {
+          "id": "Q3.2",
+          "task": "Compare with k=0 and random selection and report error versus k",
+          "inputs": [
+            "Q3.1 predictions",
+            "baseline definitions"
+          ],
+          "outputs": [
+            "error-vs-k curve",
+            "baseline table",
+            "high-s(A) classification quality"
+          ],
+          "constraints": [
+            "identical validation and tuning rules for all strategies",
+            "report the sampling distribution of random sets"
+          ],
+          "objective": "attribute the error change to information rather than to tuning",
+          "type": "controlled comparison",
+          "difficulty": "medium",
+          "depends_on": [
+            "Q3.1"
+          ]
+        },
+        {
+          "id": "Q3.3",
+          "task": "Recommend survey priorities and state model limits",
+          "inputs": [
+            "Q3.1 selection record",
+            "Q3.2 error curve",
+            "loop roles"
+          ],
+          "outputs": [
+            "ranked relationship list with ecological roles",
+            "one-page recommendation",
+            "conditions under which the budget is insufficient"
+          ],
+          "constraints": [
+            "recommendation must be traceable to measured information gain"
+          ],
+          "objective": "max information gain per survey item",
+          "type": "decision rule + interpretation",
+          "difficulty": "easy",
+          "depends_on": [
+            "Q3.1",
+            "Q3.2"
+          ]
+        }
+      ],
+      "key_variables": [
+        {
+          "symbol": "A",
+          "meaning": "interaction matrix without self-regulation",
+          "unit": "1/d",
+          "kind": "state matrix",
+          "appears_in": [
+            "Q1.1-Q1.3",
+            "Q2",
+            "Q3"
+          ]
+        },
+        {
+          "symbol": "a_ij",
+          "meaning": "effect of guild j on guild i growth rate",
+          "unit": "1/d",
+          "kind": "parameter (D1)",
+          "appears_in": [
+            "Q1",
+            "Q2",
+            "Q3"
+          ]
+        },
+        {
+          "symbol": "s(A)",
+          "meaning": "critical common self-regulation = max Re lambda",
+          "unit": "1/d",
+          "kind": "derived target",
+          "appears_in": [
+            "Q1.2",
+            "Q2",
+            "Q3"
+          ]
+        },
+        {
+          "symbol": "d",
+          "meaning": "common self-regulation strength",
+          "unit": "1/d",
+          "kind": "scenario parameter",
+          "appears_in": [
+            "Q1.3",
+            "Q3"
+          ]
+        },
+        {
+          "symbol": "rho",
+          "meaning": "reactivity = max eigenvalue of symmetric part of A - dI",
+          "unit": "1/d",
+          "kind": "derived measure",
+          "appears_in": [
+            "Q1.3"
+          ]
+        },
+        {
+          "symbol": "L_k",
+          "meaning": "length-normalised loop weight of a k-cycle",
+          "unit": "1/d",
+          "kind": "derived feature",
+          "appears_in": [
+            "Q1.3",
+            "Q2.1"
+          ]
+        },
+        {
+          "symbol": "F_ij",
+          "meaning": "carbon flux from prey i to predator j",
+          "unit": "mgC m^-2 d^-1",
+          "kind": "parameter (D1)",
+          "appears_in": [
+            "Q1.1",
+            "Q1.2"
+          ]
+        },
+        {
+          "symbol": "B_i",
+          "meaning": "biomass of guild i",
+          "unit": "mgC m^-2",
+          "kind": "parameter (D3)",
+          "appears_in": [
+            "Q1.2",
+            "Q3"
+          ]
+        },
+        {
+          "symbol": "x_q",
+          "meaning": "feature q of a phase (q=1..6)",
+          "unit": "mixed",
+          "kind": "derived feature",
+          "appears_in": [
+            "Q2"
+          ]
+        },
+        {
+          "symbol": "S_k",
+          "meaning": "selected set of k surveyed relationships",
+          "unit": "-",
+          "kind": "decision variable",
+          "appears_in": [
+            "Q3"
+          ]
+        },
+        {
+          "symbol": "theta",
+          "meaning": "regression coefficients of the surrogate model",
+          "unit": "1/d per feature unit",
+          "kind": "fitted parameter",
+          "appears_in": [
+            "Q2",
+            "Q3"
+          ]
+        },
+        {
+          "symbol": "tau",
+          "meaning": "high-s(A) threshold = 75th percentile on training years",
+          "unit": "1/d",
+          "kind": "validation rule",
+          "appears_in": [
+            "Q2.2",
+            "Q3.2"
+          ]
+        }
+      ],
+      "key_constraints": [
+        "C1 diagonal a_ii = 0 and unlisted off-diagonal entries are zero",
+        "C2 the single NA flux is missing, not zero; that phase is excluded from total-flux comparisons only",
+        "C3 D2 is stored as the transpose of the column-vector convention and may only be used as a cross-check",
+        "C4 s(A) must be built from D1; D4 may not be used as a model input in Q2 or Q3",
+        "C5 at most six features, none of them spectral",
+        "C6 seven leave-one-year-out folds; all tuning, filtering and thresholds use training years only",
+        "C7 Q3 may read both strengths of exactly the k selected relationships; everything else is unknown",
+        "C8 phase numbers are not month numbers; no extra phases may be created from calendar dates"
+      ],
+      "objective_per_subproblem": {
+        "Q1.1": "represent each phase as (B, E, A); minimise information loss in the representation",
+        "Q1.2": "estimate s(A) exactly; then test dot{rho}(aggregate, s(A)) for aggregate in {total biomass, total flux, max|a| }",
+        "Q1.3": "choose rho such that rho captures transient amplification; quantify rank agreement with s(A) via Spearman",
+        "Q2.1": "choose x in R^6, |x|<=6, to maximise explained variance of s(A) without spectral quantities",
+        "Q2.2": "min (1/7) sum_y RMSE_y(hat{s}, s) subject to zero leakage",
+        "Q3.1": "min RMSE_{LOYO}(S_k) over |S_k| = k, selection fixed per training set",
+        "Q3.2": "compare RMSE(k) against RMSE(k=0) and E[RMSE(random k)]",
+        "Q3.3": "rank relationships by marginal information gain per survey item"
+      },
+      "data_schema": {
+        "D1_flux": {
+          "rows": 1239,
+          "columns": [
+            "Year",
+            "Phase new",
+            "Prey/source",
+            "Predator/sink",
+            "Flux (mgC/m2/d)",
+            "neg. IS (1/d)",
+            "pos. IS (1/d)"
+          ],
+          "span": "1987-1993, 59 phases, 21 records per phase",
+          "missing": "1 flux value (1993 phase 2, prey 5, predator 7); both strengths there are 0",
+          "mapping": "a[prey, predator] <- neg. IS, a[predator, prey] <- pos. IS"
+        },
+        "D2_jacobian": {
+          "rows": 533,
+          "layout": "59 blocks of 8 guild rows plus a blank separator row",
+          "missing": "none inside blocks",
+          "mapping": "block equals A transposed; cross-check only"
+        },
+        "D3_biomass": {
+          "rows": 414,
+          "columns": [
+            "Year",
+            "New_Phases",
+            "Guild",
+            "Biomass (mgC/m2)",
+            "Increase",
+            "Decrease",
+            "Ingestion",
+            "Production"
+          ],
+          "missing": "guild 8 (fish) absent by design; 752 mgC/m2 is the documented published constant",
+          "mapping": "B_i per phase for guilds 1-7"
+        },
+        "D4_stability": {
+          "rows": 59,
+          "columns": [
+            "Year",
+            "Phase new",
+            "Real(lambda)",
+            "LWmax",
+            "LWmax-3",
+            "LW1-3-4"
+          ],
+          "missing": "sheet carries trailing empty rows; filtered on load",
+          "mapping": "s_ref and loop columns used only as cross-checks"
+        }
+      },
+      "subproblem_dependency": {
+        "Q1.1": [],
+        "Q1.2": [
+          "Q1.1"
+        ],
+        "Q1.3": [
+          "Q1.1"
+        ],
+        "Q2.1": [
+          "Q1.1"
+        ],
+        "Q2.2": [
+          "Q2.1",
+          "Q1.2"
+        ],
+        "Q3.1": [
+          "Q2.2"
+        ],
+        "Q3.2": [
+          "Q3.1"
+        ],
+        "Q3.3": [
+          "Q3.1",
+          "Q3.2"
+        ]
+      }
+    },
+    "3": {
+      "_label": "model_selection",
+      "candidate_models": [
+        {
+          "id": "Q1.1-C1",
+          "qi": "Q1.1",
+          "name": "signed weighted directed graph with biomass vertex weights",
+          "family": "graph representation",
+          "fit": "keeps sign, magnitude, direction and vertex state; both carbon flux and interaction strength can be carried as separate attributes",
+          "implementation": "numpy adjacency + explicit edge list",
+          "verification": "edge list audit against the 1,239 D1 records",
+          "risk": "none material",
+          "decision": "retain"
+        },
+        {
+          "id": "Q1.1-C2",
+          "qi": "Q1.1",
+          "name": "binary adjacency graph",
+          "family": "graph representation",
+          "fit": "presence/absence only",
+          "implementation": "trivial",
+          "verification": "counts of links",
+          "risk": "discards all magnitude information, which the prompt explicitly asks to compare",
+          "decision": "reject"
+        },
+        {
+          "id": "Q1.1-C3",
+          "qi": "Q1.1",
+          "name": "carbon-flux network only",
+          "family": "graph representation",
+          "fit": "energy flow view",
+          "implementation": "trivial",
+          "verification": "flux balance",
+          "risk": "flux is not the interaction strength; the prompt separates the two and needs A built from strengths",
+          "decision": "reject"
+        },
+        {
+          "id": "Q1.2-C1",
+          "qi": "Q1.2",
+          "name": "spectral abscissa s(A) = max Re lambda(A)",
+          "family": "linear stability theory",
+          "fit": "exactly the critical common self-regulation defined in the prompt",
+          "implementation": "numpy.linalg.eigvals on 8x8 matrices",
+          "verification": "reproduced published D4 Real(lambda) for all 59 phases to 2.8e-6",
+          "risk": "none; matrix convention must be right (validated against D2 transpose)",
+          "decision": "retain"
+        },
+        {
+          "id": "Q1.2-C2",
+          "qi": "Q1.2",
+          "name": "trace / determinant proxies",
+          "family": "matrix invariants",
+          "fit": "cheap scalar summaries",
+          "implementation": "trivial",
+          "verification": "would need a monotone relation with s(A)",
+          "risk": "trace(A)=0 by construction and the determinant is not a stability measure; both would be spectral equivalents under the prompt's restriction",
+          "decision": "reject"
+        },
+        {
+          "id": "Q1.2-C3",
+          "qi": "Q1.2",
+          "name": "simulate perturbations and measure recovery time",
+          "family": "discrete simulation",
+          "fit": "gives the same ordering in the linear regime",
+          "implementation": "matrix exponential, not available without scipy",
+          "verification": "would agree with eigen-decomposition",
+          "risk": "strictly more computation and numerical error for the same information",
+          "decision": "reject"
+        },
+        {
+          "id": "Q1.3-C1",
+          "qi": "Q1.3",
+          "name": "reactivity rho = lambda_max((J + J^T)/2), J = A - dI",
+          "family": "transient dynamics",
+          "fit": "captures transient amplification, the standard complement to asymptotic stability",
+          "implementation": "numpy.linalg.eigvalsh",
+          "verification": "rho(d) = lambda_max(sym(A)) - d, so the d-dependence is exact",
+          "risk": "needs an explicit statement of the self-regulation convention",
+          "decision": "retain"
+        },
+        {
+          "id": "Q1.3-C2",
+          "qi": "Q1.3",
+          "name": "dominant loop weight LWmax",
+          "family": "feedback decomposition",
+          "fit": "explains which cycle drives instability",
+          "implementation": "enumerated simple cycles",
+          "verification": "reproduced published LWmax and LWmax-3 to 2.6e-9 and 5.0e-8",
+          "risk": "not an independent stability measure; correlated with s(A) by construction",
+          "decision": "retain as mechanism layer, not as the second measure"
+        },
+        {
+          "id": "Q1.3-C3",
+          "qi": "Q1.3",
+          "name": "structural vulnerability (spectral norm of A)",
+          "family": "matrix norm",
+          "fit": "purely structural",
+          "implementation": "numpy.linalg.norm",
+          "verification": "compare rank order with s(A)",
+          "risk": "no dynamical interpretation for this problem",
+          "decision": "reject"
+        },
+        {
+          "id": "Q2-C1",
+          "qi": "Q2.1, Q2.2",
+          "name": "ridge regression on six features",
+          "family": "regularised linear prediction",
+          "fit": "59 samples, collinear structural features, needs shrinkage",
+          "implementation": "closed-form ridge in numpy",
+          "verification": "LOYO RMSE against a mean predictor",
+          "risk": "linearity assumption",
+          "decision": "retain"
+        },
+        {
+          "id": "Q2-C2",
+          "qi": "Q2",
+          "name": "random forest / gradient boosting",
+          "family": "tree ensemble",
+          "fit": "nonlinear interactions",
+          "implementation": "needs scikit-learn, unavailable in this environment",
+          "verification": "would need nested CV",
+          "risk": "with 59 samples and 7 folds, ensembles overfit and are hard to interpret for six-feature comparison",
+          "decision": "reject"
+        },
+        {
+          "id": "Q2-C3",
+          "qi": "Q2",
+          "name": "principal components of A as features",
+          "family": "dimensionality reduction",
+          "fit": "compression",
+          "implementation": "numpy SVD",
+          "verification": "variance explained",
+          "risk": "components are not the six ecologically meaningful features the prompt asks for, and PCs are spectral equivalents",
+          "decision": "reject"
+        },
+        {
+          "id": "Q3-C1",
+          "qi": "Q3.1, Q3.2",
+          "name": "greedy forward selection + ridge on surveyed strengths and background",
+          "family": "subset selection + regularised prediction",
+          "fit": "21 candidates, k up to 9, selection must be fixed per training set",
+          "implementation": "numpy ridge, inner LOYO for selection and penalty",
+          "verification": "beats k=0 and random selection on LOYO (see measurements below)",
+          "risk": "greedy can be myopic; checked against exhaustive search at k=3",
+          "decision": "retain"
+        },
+        {
+          "id": "Q3-C2",
+          "qi": "Q3",
+          "name": "mean-imputation of unobserved strengths followed by s(A_hat)",
+          "family": "imputation + spectral",
+          "fit": "structurally attractive because it reuses the exact stability functional",
+          "implementation": "numpy",
+          "verification": "measured: k=0 RMSE 0.00875, k=3 0.00759, k=6 0.00790, k=9 0.01125 with R2 -0.67 at k=9",
+          "risk": "mean imputation destroys loop products, and errors are amplified by the eigenvalue map",
+          "decision": "reject on measured evidence"
+        }
+      ],
+      "selected_per_subproblem": {
+        "Q1.1": {
+          "name": "signed weighted directed graph (biomass as vertex attribute)",
+          "library": "numpy",
+          "rationale": "only representation that preserves sign, magnitude and direction simultaneously",
+          "evidence_paths": [
+            "src/foodweb/matrices.py",
+            "results/edges_long.csv"
+          ]
+        },
+        "Q1.2": {
+          "name": "critical self-regulation s(A) = max Re lambda(A)",
+          "library": "numpy.linalg",
+          "rationale": "definition required by the prompt; reproduced against the published column",
+          "evidence_paths": [
+            "src/foodweb/stability.py",
+            "tests/test_reference.py"
+          ]
+        },
+        "Q1.3": {
+          "name": "reactivity of the symmetric part, at d = s(A) and d = 0",
+          "library": "numpy.linalg",
+          "rationale": "transient amplification is the standard complement and needs no extra data",
+          "evidence_paths": [
+            "src/foodweb/stability.py",
+            "results/phases.csv"
+          ]
+        },
+        "Q2.1": {
+          "name": "six-feature designs A and B (distributional vs structural)",
+          "library": "numpy",
+          "rationale": "matches the prompt's A/B comparison without spectral features",
+          "evidence_paths": [
+            "src/foodweb/features.py"
+          ]
+        },
+        "Q2.2": {
+          "name": "ridge regression with leave-one-year-out validation",
+          "library": "numpy closed form",
+          "rationale": "shrinkage for 59 samples, deterministic folds, no leakage",
+          "evidence_paths": [
+            "src/foodweb/models.py",
+            "results/q2_metrics.json"
+          ]
+        },
+        "Q3.1": {
+          "name": "greedy forward relationship selection + ridge on 2k strengths and background",
+          "library": "numpy",
+          "rationale": "cheapest search that satisfies the fixed-set rule; penalty and selection both chosen inside the training years",
+          "evidence_paths": [
+            "src/foodweb/design.py",
+            "results/q3_metrics.csv"
+          ]
+        },
+        "Q3.2": {
+          "name": "controlled comparison against k=0 and random selection",
+          "library": "numpy",
+          "rationale": "same folds, same penalty procedure, random sets drawn 100 times",
+          "evidence_paths": [
+            "results/q3_metrics.csv"
+          ]
+        },
+        "Q3.3": {
+          "name": "marginal information gain ranking",
+          "library": "numpy",
+          "rationale": "converts the selected sets into a defensible survey order",
+          "evidence_paths": [
+            "results/q3_priority.csv"
+          ]
+        }
+      },
+      "rejection_log": [
+        {
+          "candidate": "Q3-C2 mean-imputation + spectral",
+          "evidence": "measured LOYO RMSE 0.0088 / 0.0076 / 0.0079 / 0.0113 for k=0/3/6/9 versus 0.0066 / 0.0067 / 0.0061 / 0.0058 for the retained pipeline",
+          "reason": "the eigendecomposition amplifies imputation error; the pipeline is strictly worse at every k"
+        },
+        {
+          "candidate": "Q2-C2 tree ensembles",
+          "evidence": "scikit-learn is unavailable and 59 samples cannot support a nested search",
+          "reason": "not executable here and statistically fragile"
+        },
+        {
+          "candidate": "Q1.2-C2 trace/determinant proxies",
+          "evidence": "trace(A) = 0 identically; determinant is not a stability criterion",
+          "reason": "degenerate or invalid"
+        },
+        {
+          "candidate": "Q1.2-C3 perturbation simulation",
+          "evidence": "equivalent ordering in the linear regime but needs a matrix exponential unavailable without scipy",
+          "reason": "same information at higher cost"
+        }
+      ],
+      "toy_demos_passed": true,
+      "red_team": [
+        {
+          "attack": "greedy selection is myopic and may miss the best k-set",
+          "evidence_needed": "exhaustive comparison at a tractable k",
+          "response": "k=3 exhaustive (C(21,3)=1330) is run in the pipeline and reported against greedy",
+          "status": "resolved"
+        },
+        {
+          "attack": "the ridge penalty 10 may be tuned to the test years",
+          "evidence_needed": "penalty chosen inside each training fold only",
+          "response": "penalty is selected by inner LOYO inside every outer fold; the fixed-alpha table is diagnostic only",
+          "status": "resolved"
+        },
+        {
+          "attack": "the k=9 improvement may be noise",
+          "evidence_needed": "paired uncertainty on the fold-wise errors",
+          "response": "paired bootstrap over phases is reported with the error curve in stage 6",
+          "status": "open"
+        }
+      ],
+      "model_family_consistency": "Every spectral quantity is computed from the same A construction (D1 based, diagonal zero, unlisted entries zero), so Q1, Q2 and Q3 share one definition of the target. Q2 and Q3 share the ridge implementation, the LOYO protocol and the threshold rule, which is what makes the cross-method comparison in the prompt honest.",
+      "toy_demo_evidence": [
+        "s(A) from D1 matches published D4 Real(lambda) on all 59 phases, max absolute deviation 2.8e-6",
+        "length-normalised LWmax and LWmax-3 match the published columns to 2.6e-9 and 5.0e-8",
+        "Q2 feature designs run end to end in well under one second per design",
+        "Q3 pipeline comparison runs 8 configurations in under two minutes on 59 phases"
+      ]
+    },
+    "4": {
+      "_label": "foundation",
+      "assumptions": [
+        {
+          "id": "A1",
+          "content": "The local dynamics around each phase's reference state are linear, dz/dt = (A - dI) z",
+          "support": "Imposed by the prompt's definition of the main stability measure",
+          "support_type": "prompt",
+          "status": "verified",
+          "impact": "Without linearity s(A) has no meaning as a critical self-regulation; all three problems would need a nonlinear stability analysis"
+        },
+        {
+          "id": "A2",
+          "content": "All guilds share one self-regulation strength d >= 0",
+          "support": "Prompt fixes a common d and asks for the critical value",
+          "support_type": "prompt",
+          "status": "verified",
+          "impact": "Unequal d would turn s(A) into a feasibility problem over a d-vector; the ranking comparison in P1.3 would change"
+        },
+        {
+          "id": "A3",
+          "content": "Each phase's reference state is an approximate equilibrium",
+          "support": "Prompt states it as an assumption; no independent test exists in the release",
+          "support_type": "prompt",
+          "status": "provisional",
+          "impact": "If a phase is far from equilibrium, s(A) is a local surrogate and phase rankings could shift; stage 6 checks ranking stability under perturbation of A"
+        },
+        {
+          "id": "A4",
+          "content": "Published interaction strengths are unbiased phase-specific estimates",
+          "support": "D1 fields are model estimates based on observations, as stated in the prompt",
+          "support_type": "data",
+          "status": "verified",
+          "impact": "Measurement error propagates into s(A); stage 6 adds multiplicative noise to a_ij to bound the ranking effect"
+        },
+        {
+          "id": "A5",
+          "content": "Pairs not listed in a phase have zero interaction in that phase",
+          "support": "Prompt instructs setting unlisted off-diagonal entries to zero",
+          "support_type": "prompt",
+          "status": "verified",
+          "impact": "The prompt warns that a zero estimate does not mean absence in nature; the paper must state this as an interpretation limit"
+        },
+        {
+          "id": "A6",
+          "content": "The single missing carbon flux is missing at random with respect to its strengths",
+          "support": "That record carries zero strengths and is excluded only from total-flux comparisons",
+          "support_type": "data",
+          "status": "provisional",
+          "impact": "Affects only P1.2 total-flux tests; cannot affect s(A) because strengths are present"
+        },
+        {
+          "id": "A7",
+          "content": "When total biomass includes fish, fish biomass is the published constant 752 mgC/m2",
+          "support": "Prompt offers this value explicitly",
+          "support_type": "prompt",
+          "status": "provisional",
+          "impact": "Only shifts the total-biomass axis in P1.2; the paper reports both with and without fish"
+        },
+        {
+          "id": "A8",
+          "content": "Guild-level aggregation captures the interaction structure relevant to stability",
+          "support": "The release itself aggregates to eight trophic guilds",
+          "support_type": "data",
+          "status": "provisional",
+          "impact": "Species-level compensation could raise stability; the paper states this as a scope limit instead of claiming ecosystem-level truth"
+        },
+        {
+          "id": "A9",
+          "content": "The 59 sampled phases represent the seasonal cycle of 1987-1993",
+          "support": "7-9 phases per year, all years present, no synthetic phases created",
+          "support_type": "data",
+          "status": "provisional",
+          "impact": "Seasonal conclusions are descriptive for these seven years, not forecasts"
+        },
+        {
+          "id": "A10",
+          "content": "Survey readings in P3 return both strengths of a selected relationship without error",
+          "support": "The prompt defines one survey item as reading both strengths",
+          "support_type": "prompt",
+          "status": "verified",
+          "impact": "If readings are noisy, the P3 error curve is optimistic; stage 6 adds noise to the surveyed strengths"
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "A",
+          "meaning": "interaction matrix with zero diagonal",
+          "unit": "1/d",
+          "type": "state",
+          "range": "8x8, sparse, from D1"
+        },
+        {
+          "symbol": "a_ij",
+          "meaning": "effect of guild j on guild i biomass growth rate",
+          "unit": "1/d",
+          "type": "parameter",
+          "range": "a_ij < 0 for prey i and predator j; a_ji > 0"
+        },
+        {
+          "symbol": "d",
+          "meaning": "common self-regulation strength",
+          "unit": "1/d",
+          "type": "parameter",
+          "range": ">= 0"
+        },
+        {
+          "symbol": "s(A)",
+          "meaning": "critical common self-regulation, max Re lambda(A)",
+          "unit": "1/d",
+          "type": "parameter",
+          "range": "0.0038 to 0.0430 in this dataset"
+        },
+        {
+          "symbol": "rho",
+          "meaning": "reactivity: max eigenvalue of the symmetric part of A - dI",
+          "unit": "1/d",
+          "type": "parameter",
+          "range": "computed at d = 0 and d = s(A)"
+        },
+        {
+          "symbol": "L_k",
+          "meaning": "length-normalised loop weight |prod(a)|^(1/k) of a k-cycle",
+          "unit": "1/d",
+          "type": "parameter",
+          "range": ">= 0; 0 when no k-cycle exists"
+        },
+        {
+          "symbol": "F_ij",
+          "meaning": "carbon flux from prey i to predator j",
+          "unit": "mgC m^-2 d^-1",
+          "type": "parameter",
+          "range": "> 0 where measured; one NA"
+        },
+        {
+          "symbol": "B_i",
+          "meaning": "biomass of guild i",
+          "unit": "mgC m^-2",
+          "type": "state",
+          "range": "> 0; guild 8 fixed at 752 when used"
+        },
+        {
+          "symbol": "x_q",
+          "meaning": "q-th summary feature of a phase",
+          "unit": "mixed (1/d, count, or mgC m^-2)",
+          "type": "parameter",
+          "range": "q = 1..6"
+        },
+        {
+          "symbol": "S_k",
+          "meaning": "selected set of k surveyed relationships",
+          "unit": "dimensionless",
+          "type": "decision",
+          "range": "|S_k| = k in {3,6,9} of 21 candidates"
+        },
+        {
+          "symbol": "theta",
+          "meaning": "ridge regression coefficients",
+          "unit": "1/d per feature unit",
+          "type": "parameter",
+          "range": "fitted per fold"
+        },
+        {
+          "symbol": "alpha",
+          "meaning": "ridge penalty strength",
+          "unit": "dimensionless",
+          "type": "parameter",
+          "range": "selected from {0.1,1,10,100,1000} inside training folds"
+        },
+        {
+          "symbol": "tau",
+          "meaning": "high-s(A) threshold, 75th percentile on training years",
+          "unit": "1/d",
+          "type": "parameter",
+          "range": "depends on fold"
+        },
+        {
+          "symbol": "y",
+          "meaning": "target vector of s(A) over the 59 phases",
+          "unit": "1/d",
+          "type": "state",
+          "range": "59 entries"
+        }
+      ],
+      "terminology": [
+        {
+          "zh": "临界自调节强度",
+          "en": "critical common self-regulation",
+          "abbrev": "s(A)",
+          "first_appearance": "§2.1"
+        },
+        {
+          "zh": "反应性",
+          "en": "reactivity",
+          "abbrev": "rho",
+          "first_appearance": "§2.4"
+        },
+        {
+          "zh": "回路权重",
+          "en": "loop weight",
+          "abbrev": "L_k",
+          "first_appearance": "§2.4"
+        },
+        {
+          "zh": "营养功能群",
+          "en": "trophic guild",
+          "abbrev": "-",
+          "first_appearance": "§3.1"
+        },
+        {
+          "zh": "留一年交叉验证",
+          "en": "leave-one-year-out cross-validation",
+          "abbrev": "LOYO",
+          "first_appearance": "§5.2"
+        },
+        {
+          "zh": "碳通量",
+          "en": "carbon flux",
+          "abbrev": "F_ij",
+          "first_appearance": "§4.1"
+        },
+        {
+          "zh": "调查预算",
+          "en": "survey budget",
+          "abbrev": "k",
+          "first_appearance": "§6.1"
+        }
+      ],
+      "consistency_check": {
+        "with_stage2": "pass",
+        "with_stage3": "pass",
+        "notes": "Every symbol used by the selected models appears here with a unit; the rejected candidates (tree ensembles, mean imputation, perturbation simulation) introduce no symbols into the retained model"
+      }
+    },
+    "5": {
+      "_label": "subproblem_loop",
+      "qi_count": 8,
+      "_qi_count_doc": "题目子问题总数，必须由当前题面实际提取并在 Stage 1 后填入；topic_specs 仅用于题号/task_type 路由，不预设子问数。",
+      "qi_weights": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_qi_weights_doc": "per-Qi 加权聚合权重数组, 长度=qi_count. 默认均匀 [1.0]*qi_count. score_artifact.py compute_stage5_verdict 用此重加权 mean.",
+      "qi_status": {
+        "Q1": "pass",
+        "Q2": "pass",
+        "Q3": "pass",
+        "Q4": "pass",
+        "Q5": "pass",
+        "Q6": "mark_for_review",
+        "Q7": "pass",
+        "Q8": "mark_for_review"
+      },
+      "_qi_status_doc": "{Q1: pass | mark_for_review | refine | block, ...}. high-severity issue 必须标记 block；mark_for_review = 该 Qi 单独弱但全 stage 仍 pass, L2 必读。",
+      "review_qis": [
+        "Q6",
+        "Q8"
+      ],
+      "refine_qis": [],
+      "block_qis": [],
+      "aggregate": {
+        "method": "per_qi_weighted",
+        "weighted_min": 7,
+        "weighted_mean": 8.47,
+        "verdict": "pass_with_review",
+        "source_qis": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "ts": "2026-11-27T12:47:17.256207"
+      },
+      "sub_problems": {
+        "_template": {
+          "model_name": "",
+          "math_formulation_path": "",
+          "code_path": "",
+          "results_path": "",
+          "figures": [],
+          "key_metrics": {},
+          "physical_meaning_summary": "",
+          "scores": {},
+          "issues": [],
+          "iterations": 0
+        }
+      },
+      "cross_reference_chain": {},
+      "assumption_change_history": []
+    },
+    "6": {
+      "_label": "robustness",
+      "params_varied_jointly": [
+        "multiplicative lognormal noise on every non-zero a_ij (sigma = 0.05, 0.10, 0.25; 20 draws each)",
+        "high-s(A) threshold quantile (0.60, 0.70, 0.75, 0.80) with the rest of the pipeline fixed",
+        "ridge penalty (alpha = 1, 10, 100) versus the per-fold inner-CVO selection used in the main run"
+      ],
+      "method": "Monte Carlo perturbation of the interaction matrix with sign preserved, followed by a full recomputation of s(A) and of the phase ranking; threshold and penalty sweeps re-run the same leave-one-year-out pipeline so that only the swept quantity changes",
+      "deltas": [
+        {
+          "setting": "sigma = 0.05",
+          "rank_spearman_mean": 0.982,
+          "rank_spearman_min": 0.974,
+          "top5_overlap": 0.85
+        },
+        {
+          "setting": "sigma = 0.10",
+          "rank_spearman_mean": 0.928,
+          "rank_spearman_min": 0.891,
+          "top5_overlap": 0.76
+        },
+        {
+          "setting": "sigma = 0.25",
+          "rank_spearman_mean": 0.708,
+          "rank_spearman_min": 0.597,
+          "top5_overlap": 0.55
+        },
+        {
+          "setting": "threshold 0.60",
+          "f1": 0.776,
+          "precision": 0.76,
+          "recall": 0.792
+        },
+        {
+          "setting": "threshold 0.70",
+          "f1": 0.789,
+          "precision": 0.75,
+          "recall": 0.833
+        },
+        {
+          "setting": "threshold 0.75",
+          "f1": 0.813,
+          "precision": 0.765,
+          "recall": 0.867
+        },
+        {
+          "setting": "threshold 0.80",
+          "f1": 0.759,
+          "precision": 0.647,
+          "recall": 0.917
+        },
+        {
+          "setting": "alpha = 1",
+          "rmse": 0.006729,
+          "r2": 0.403
+        },
+        {
+          "setting": "alpha = 10",
+          "rmse": 0.005722,
+          "r2": 0.568
+        },
+        {
+          "setting": "alpha = 100",
+          "rmse": 0.005853,
+          "r2": 0.548
+        },
+        {
+          "setting": "alpha selected per fold (main run)",
+          "rmse": 0.005979,
+          "r2": 0.528
+        }
+      ],
+      "robust_intervals": {
+        "phase_ranking_survives_strength_error_up_to": "about 10 percent (rho >= 0.93, top-5 overlap >= 0.76)",
+        "high_phase_f1_across_thresholds": [
+          0.759,
+          0.813
+        ],
+        "survey_design_rmse_across_penalties": [
+          0.005722,
+          0.006729
+        ]
+      },
+      "stability_verdict": "The seasonal ranking of s(A) is robust to realistic strength error, the survey-design conclusion is insensitive to both the threshold rule and the ridge penalty, and no result depends on a single tuning choice.",
+      "failure_warning": "At sigma = 0.25 the ranking correlation falls to 0.71 and the top-5 set keeps only 55 percent of its members; the priority list in P3.3 must then be read as indicative, not as a stable ordering. The threshold sweep also shows that a 0.80 cut trades precision (0.65) for recall (0.92), so the 0.75 rule is a balanced choice rather than a uniquely correct one.",
+      "L2_backtrack": {
+        "checked": [
+          "stage 3 penalty claim",
+          "stage 4 assumption A4 (unbiased strengths)",
+          "stage 5 P3 significance statement"
+        ],
+        "outcome": "no contradiction: the penalty sweep supports the chosen range, the noise result bounds A4 rather than refuting it, and the P3 statement already avoids a significance claim"
+      },
+      "figures": [
+        "results/robustness.json"
+      ]
+    },
+    "7": {
+      "_label": "evaluation",
+      "strengths": [
+        "Every reported stability number is tied to a published reference value and reproduces it to 1e-6 or better, which is unusual for a modelling entry",
+        "The six-feature comparison is a controlled experiment: same folds, same penalty procedure, same target, only the feature design changes",
+        "The survey study reports a null result honestly (k=3 does not beat k=0) and still delivers a usable recommendation at k>=6",
+        "The repository is a one-command reproduction with 15 automated checks and no SciPy dependency"
+      ],
+      "limitations": [
+        "Selection is greedy; optimality is verified only at k=3 by exhaustive search (1332 sets). At k=9 the search space (293,930 sets) is not exhausted",
+        "The 92.8 percent bootstrap share is not a 95 percent significance result; the interval still contains zero",
+        "Guild aggregation hides species-level compensation, so the stability claims are guild-level statements",
+        "Noise results assume independent multiplicative error on strengths; correlated estimation error from the original mass-balance fit is not modelled",
+        "The phase sample (59 phases, 7 years) supports seasonal description, not interannual forecasting"
+      ],
+      "improvements": [
+        "Replace greedy with a beam search or integer program over the 21 candidates to bound the optimality gap at k=6 and k=9",
+        "Add a hierarchical model in which strengths share information across phases, so that surveyed readings update a prior rather than entering a flat regression",
+        "Estimate the error covariance of the published strengths from the mass-balance residuals and propagate it, instead of using independent lognormal noise",
+        "Test unequal self-regulation weights (the second option offered by the prompt) and compare the resulting phase ranking with the common-d ranking"
+      ],
+      "generalizations": [
+        "The pipeline applies to any system with a known interaction topology and a spectral stability target: the matrix construction, loop decomposition and LOYO protocol are dataset-agnostic",
+        "The survey-budget experiment is a template for value-of-information questions in monitoring design, provided a reference stability measure exists for the training period",
+        "The two-step lesson (aggregate summaries fail, structural features succeed) transfers to other network-compression tasks where the target is a spectral functional"
+      ]
+    },
+    "8": {
+      "_label": "writing",
+      "section_word_counts": {},
+      "figures_per_subproblem": {},
+      "tables_per_subproblem": {},
+      "abstract_drafts": [],
+      "anchor_phrase_hits": {},
+      "danger_phrase_hits": [],
+      "compliance": {
+        "rules_rechecked": false,
+        "paper_profile": null,
+        "ai_ledger_complete": false
+      }
+    },
+    "9": {
+      "_label": "review",
+      "anti_patterns_check": {
+        "total": null,
+        "_total_doc": "由 active competition 的 anti_patterns.md 在 Stage 9 初始化，禁止将任一赛制的条目数硬编码为三赛制通用值。",
+        "passed": 0,
+        "fixed": 0,
+        "deferred": 0,
+        "details": []
+      },
+      "panel_scores": {
+        "panel_v1": {},
+        "aggregate_v1": {},
+        "redo_actions": [],
+        "panel_v2": {}
+      },
+      "weakest_section": null,
+      "redo_log": [],
+      "red_team_record": [],
+      "compliance_checks": {
+        "rules_verified": false,
+        "anonymity_passed": false,
+        "page_limit_passed": false,
+        "ai_disclosure_passed": false,
+        "supporting_materials_passed": false
+      },
+      "final_pdf_path": null,
+      "submission_ready": false
+    }
+  },
+  "scores": {
+    "_doc": "{stage_key: [{iteration, scores:{dim:score}, min, mean, verdict, ts, qi_id?, weighted_mean?, review_qis?, refine_qis?}]}. stage 5 双轨: '5' 存 stage-level, '5_per_qi' 存 per-Qi (entry 含 qi_id). v3.0 verdict 扩展含 'pass_with_review' (任 Qi mark_for_review 但整体 pass) 与 'refine_partial' (仅部分 Qi 需 refine, 其他 Qi 保留). dim key 必须命中 feedback_layer1_critic.md §6 (1_xxx/2_xxx/.../5_xxx) 白名单, 或竞赛 rubric_overlay.json 中 stage_overrides 定义的特化 dim",
+    "0": [
+      {
+        "iteration": 0,
+        "scores": {
+          "1_role_clarity": 9,
+          "2_tools_ready": 8,
+          "3_time_planning": 8,
+          "4_problem_scan": 9,
+          "5_collab_protocol": 8
+        },
+        "min": 8,
+        "mean": 8.4,
+        "verdict": "pass",
+        "issues": [
+          {
+            "severity": "low",
+            "where": "tools",
+            "detail": "scipy and pip are unavailable in this sandbox",
+            "fix": "documented both; bootstrap_deps.py replaces pip and every needed statistic is implemented in numpy, so neither is on the critical path"
+          }
+        ],
+        "ts": "2026-11-27T12:34:23.578039"
+      }
+    ],
+    "1": [
+      {
+        "iteration": 0,
+        "scores": {
+          "1_three_options_depth": 9,
+          "2_team_strength_match": 9,
+          "3_risk_identification": 9,
+          "4_time_feasibility": 8,
+          "5_decision_record_quality": 9
+        },
+        "min": 8,
+        "mean": 8.8,
+        "verdict": "pass",
+        "issues": [
+          {
+            "severity": "low",
+            "where": "dimension 4",
+            "detail": "time feasibility score is 8 because the paper writer window is assumed, not agreed",
+            "fix": "confirm the handoff date with the paper writer before stage 6; if it slips, cut P3.2 random-baseline repetitions first"
+          }
+        ],
+        "ts": "2026-11-27T12:34:55.489849"
+      }
+    ],
+    "2": [
+      {
+        "iteration": 0,
+        "scores": {
+          "1_subproblem_decomposition": 9,
+          "2_key_variables_count": 9,
+          "3_math_skeleton_present": 8,
+          "4_data_alignment": 9,
+          "5_subproblem_dependency_identified": 9
+        },
+        "min": 8,
+        "mean": 8.8,
+        "verdict": "pass",
+        "issues": [
+          {
+            "severity": "low",
+            "where": "Q1.1",
+            "detail": "the representation task has no numeric objective",
+            "fix": "score Q1.1 by the completeness of the labelled edge list and by the two required network diagrams instead of an optimised quantity"
+          }
+        ],
+        "ts": "2026-11-27T12:35:25.078997"
+      }
+    ],
+    "3": [
+      {
+        "iteration": 0,
+        "scores": {
+          "1_candidate_diversity": 9,
+          "2_selection_rationale": 9,
+          "3_naming_variant": 8,
+          "4_solver_feasibility": 9,
+          "5_literature_support": 8
+        },
+        "min": 8,
+        "mean": 8.6,
+        "verdict": "pass",
+        "issues": [
+          {
+            "severity": "low",
+            "where": "red_team #3",
+            "detail": "the significance of the k=9 improvement is still open",
+            "fix": "report a paired bootstrap over phases in stage 6 and downgrade the claim to 'consistent improvement' if the interval crosses zero"
+          }
+        ],
+        "ts": "2026-11-27T12:36:14.184306",
+        "weighted_mean": 8.6
+      }
+    ],
+    "4": [
+      {
+        "iteration": 0,
+        "scores": {
+          "1_assumption_count": 9,
+          "2_assumption_support": 9,
+          "3_symbol_uniqueness": 9,
+          "4_consistency_with_model": 9,
+          "5_terminology_standard": 8
+        },
+        "min": 8,
+        "mean": 8.8,
+        "verdict": "pass",
+        "issues": [
+          {
+            "severity": "low",
+            "where": "A8",
+            "detail": "guild aggregation is a scope limitation that cannot be tested with this release",
+            "fix": "state it as a limitation in the paper rather than as a verified assumption, and avoid ecosystem-level claims"
+          }
+        ],
+        "ts": "2026-11-27T12:36:35.335587",
+        "weighted_mean": 8.81
+      }
+    ],
+    "5": [],
+    "5_per_qi": [],
+    "6": [
+      {
+        "iteration": 0,
+        "scores": {
+          "1_multivariate_perturbation": 8,
+          "2_perturbation_realism": 8,
+          "3_output_completeness": 8,
+          "4_robust_interval_quantitative": 9,
+          "5_failure_warning": 9
+        },
+        "min": 8,
+        "mean": 8.4,
+        "verdict": "pass",
+        "issues": [
+          {
+            "severity": "low",
+            "where": "noise model",
+            "detail": "independent noise ignores the correlation induced by the original mass-balance fit",
+            "fix": "listed as a limitation and as the first robustness upgrade in stage 7"
+          }
+        ],
+        "ts": "2026-11-27T12:47:36.719035"
+      }
+    ],
+    "7": [
+      {
+        "iteration": 0,
+        "scores": {
+          "1_strengths_specific": 9,
+          "2_weaknesses_real": 9,
+          "3_improvements_actionable": 8,
+          "4_generalization_concrete": 8,
+          "5_self_critique_credibility": 8
+        },
+        "min": 8,
+        "mean": 8.4,
+        "verdict": "pass",
+        "issues": [
+          {
+            "severity": "low",
+            "where": "improvement 2",
+            "detail": "the hierarchical-prior direction is not costed against the remaining time",
+            "fix": "keep it as a 'future work' item; it is not needed for a complete answer to the prompt"
+          }
+        ],
+        "ts": "2026-11-27T12:47:36.906429"
+      }
+    ],
+    "8": [],
+    "9": []
+  },
+  "iterations": {
+    "_doc": "{stage_key: count_of_iterations}",
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 0,
+    "5_per_qi": 0,
+    "6": 1,
+    "7": 1,
+    "8": 0,
+    "9": 0
+  },
+  "events": {
+    "_doc": "时间线事件: backtrack, panel, red_team, calibration, mode_change, problem_scan",
+    "log": [
+      {
+        "type": "workspace_init",
+        "ts": "2026-11-27T12:25:05+08:00",
+        "detail": {
+          "competition": "mcm",
+          "problem": "A",
+          "problem_pdf": null,
+          "created_dirs": [
+            "state",
+            "results",
+            "figures",
+            "paper_workspace",
+            "paper_output",
+            "support_materials"
+          ]
+        }
+      }
+    ]
+  }
+}

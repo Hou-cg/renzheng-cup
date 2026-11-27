@@ -1,0 +1,26 @@
+{
+  "strengths": [
+    "Every reported stability number is tied to a published reference value and reproduces it to 1e-6 or better, which is unusual for a modelling entry",
+    "The six-feature comparison is a controlled experiment: same folds, same penalty procedure, same target, only the feature design changes",
+    "The survey study reports a null result honestly (k=3 does not beat k=0) and still delivers a usable recommendation at k>=6",
+    "The repository is a one-command reproduction with 15 automated checks and no SciPy dependency"
+  ],
+  "limitations": [
+    "Selection is greedy; optimality is verified only at k=3 by exhaustive search (1332 sets). At k=9 the search space (293,930 sets) is not exhausted",
+    "The 92.8 percent bootstrap share is not a 95 percent significance result; the interval still contains zero",
+    "Guild aggregation hides species-level compensation, so the stability claims are guild-level statements",
+    "Noise results assume independent multiplicative error on strengths; correlated estimation error from the original mass-balance fit is not modelled",
+    "The phase sample (59 phases, 7 years) supports seasonal description, not interannual forecasting"
+  ],
+  "improvements": [
+    "Replace greedy with a beam search or integer program over the 21 candidates to bound the optimality gap at k=6 and k=9",
+    "Add a hierarchical model in which strengths share information across phases, so that surveyed readings update a prior rather than entering a flat regression",
+    "Estimate the error covariance of the published strengths from the mass-balance residuals and propagate it, instead of using independent lognormal noise",
+    "Test unequal self-regulation weights (the second option offered by the prompt) and compare the resulting phase ranking with the common-d ranking"
+  ],
+  "generalizations": [
+    "The pipeline applies to any system with a known interaction topology and a spectral stability target: the matrix construction, loop decomposition and LOYO protocol are dataset-agnostic",
+    "The survey-budget experiment is a template for value-of-information questions in monitoring design, provided a reference stability measure exists for the training period",
+    "The two-step lesson (aggregate summaries fail, structural features succeed) transfers to other network-compression tasks where the target is a spectral functional"
+  ]
+}

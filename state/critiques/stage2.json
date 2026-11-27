@@ -1,0 +1,43 @@
+{
+  "stage_id": 2,
+  "iteration": 0,
+  "variant": "stage_level",
+  "scores": {
+    "1_subproblem_decomposition": {
+      "name": "subproblem decomposition",
+      "score": 9,
+      "evidence": "All eight deliverable sub-questions extracted from the prompt have a card with inputs, outputs, constraints, objective, type and difficulty"
+    },
+    "2_key_variables_count": {
+      "name": "key variables",
+      "score": 9,
+      "evidence": "Twelve symbols cover every quantity used later: state matrix, strengths, s(A), self-regulation, reactivity, loop weight, flux, biomass, features, selection set, coefficients and threshold; no placeholder symbols"
+    },
+    "3_math_skeleton_present": {
+      "name": "mathematical skeleton",
+      "score": 8,
+      "evidence": "Each Qi has a symbolic objective, but Q1.1 and Q3.3 remain verbal because they are representational and interpretive tasks rather than optimisation problems"
+    },
+    "4_data_alignment": {
+      "name": "data alignment",
+      "score": 9,
+      "evidence": "Schemas come from actual scans: 1,239 rows, 414 biomass rows, 59 D4 rows after filtering trailing blanks, and the 8-guild block layout of D2 all recorded with variable mappings"
+    },
+    "5_subproblem_dependency_identified": {
+      "name": "dependency identification",
+      "score": 9,
+      "evidence": "Dependencies are evidence-backed: Q1.2/Q1.3/Q2.1 depend only on the matrices; Q3.1 depends on Q2.2 because both share the LOYO protocol; nothing is chained just to look integrated"
+    }
+  },
+  "min_score": 8,
+  "mean_score": 8.8,
+  "issues": [
+    {
+      "severity": "low",
+      "where": "Q1.1",
+      "detail": "the representation task has no numeric objective",
+      "fix": "score Q1.1 by the completeness of the labelled edge list and by the two required network diagrams instead of an optimised quantity"
+    }
+  ],
+  "verdict": "pass"
+}

@@ -1,0 +1,24 @@
+# raw workbooks are fetched, not committed (CC BY 4.0, but large and re-downloadable)
+data/raw/
+data/.cache/
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# local tooling created in this environment
+.pylibs/
+.wheels/
+.mplconfig/
+.render_check.png
+*.tmp
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+pytest-cache-files-*/

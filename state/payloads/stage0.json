@@ -1,0 +1,77 @@
+{
+  "team_roles": {
+    "modeling_lead": {
+      "owner": "user (modelling role)",
+      "duty": "Stages 2-4: formalisation of A, s(A), loop decomposition, feature design, survey design"
+    },
+    "coding_lead": {
+      "owner": "user + agent",
+      "duty": "Stage 5 solving, Stage 6 robustness; agent implements, tests and packages the reproducible code"
+    },
+    "writing_lead": {
+      "owner": "paper writer (separate person)",
+      "duty": "Stage 8 English MCM-format paper, Word assembly, figure/table integration"
+    },
+    "backup": {
+      "modeling_lead": "coding_lead",
+      "coding_lead": "modeling_lead",
+      "writing_lead": "agent (numbers/structure checks only, no ghost-writing)"
+    }
+  },
+  "tools_ready": [
+    "python 3.12.14 OK",
+    "numpy 2.3.5 / pandas 3.0.1 OK (runtime)",
+    "matplotlib 3.11.2 OK (local .pylibs, Agg render verified)",
+    "scipy 1.18.1 UNAVAILABLE (runtime numpy lacks numpy.f2py); statistics self-implemented in numpy",
+    "pip UNAVAILABLE (0700 temp dir -> WinError 5); replaced by tools/bootstrap_deps.py wheel extraction",
+    "git 2.56.0 OK (HTTPS requires openssl backend + explicit ca-bundle)",
+    "pandoc / pdflatex UNAVAILABLE (out of scope: paper writer assembles Word, not LaTeX)",
+    "skill doctor: 9 passed, 2 optional warnings, 0 failed",
+    "skill unit tests: blocked by the same 0700 temp-dir environment issue (27 tests), not a dependency gap"
+  ],
+  "checklist_completed": true,
+  "problem_scan": {
+    "problem_id": "2026-A",
+    "domain_keywords": [
+      "food web",
+      "local stability",
+      "critical self-regulation",
+      "eigenvalue spectral abscissa",
+      "feedback loops",
+      "limited monitoring",
+      "Lake Constance"
+    ],
+    "data_attachments": [
+      "data/raw/D1_Fluxes_Interaction_strength.xlsx - 1,239 records, 59 phases x 21 candidate relationships",
+      "data/raw/D2_Jacobian_matrices.xlsx - published 8x8 blocks, transposed convention, cross-check only",
+      "data/raw/D3_Biomasses_and_rates_of_guilds.xlsx - 414 rows, 7 plankton guilds (no fish)",
+      "data/raw/D4_Stability_indices.xlsx - 59 rows, published Real(lambda) and loop measures, cross-check only"
+    ],
+    "subproblem_count": 8,
+    "primary_problem_type": "continuous_modeling",
+    "secondary_types": ["network_analysis", "surrogate_regression", "experimental_design"],
+    "estimated_difficulty": "medium - closed-form linear algebra on 8x8 matrices, but three coupled sub-problems with strict LOYO validation rules",
+    "data_size_signal": "4 workbooks / 203 KB; 1,239 flux records; 414 biomass rows; 59 phases (7-9 per year, 1987-1993)"
+  },
+  "time_budget_h": {
+    "total": 91,
+    "stage_0": 0.5,
+    "stage_1": 1,
+    "stage_2": 2,
+    "stage_3": 2,
+    "stage_4": 1,
+    "stage_5": 24,
+    "stage_6": 4,
+    "stage_7": 2,
+    "handoff_package": 4,
+    "paper_writer_window": 40,
+    "buffer": 10.5
+  },
+  "collab_protocol": {
+    "naming": "src/foodweb/<module>.py; results/<topic>_<artifact>.csv; figures/fig_<nn>_<slug>.png",
+    "version_control": "git repo at A-foodweb/; tag v0-code after tonight's first runnable version; keep private until the submission deadline",
+    "sync": "handoff package refreshed at every checkpoint: results/registry.csv + figures/manifest.json + HANDOFF.md",
+    "escalation": "a Qi that cannot be validated within its budget is flagged in decision_log instead of being silently shipped"
+  },
+  "notes": "English-only deliverables (paper, figures, README). Paper writer assembles Word from the numbers registry; LaTeX is out of scope for this role split."
+}

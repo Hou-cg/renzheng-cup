@@ -1,0 +1,90 @@
+{
+  "candidates_assessed": [
+    {
+      "letter": "A",
+      "title": "Assessing Ecosystem Stability with Limited Monitoring",
+      "core": "Rebuild 59 seasonal food webs, compute the critical self-regulation s(A), compare a second stability measure, compress the full 8x8 network into six features, and choose k=3/6/9 relationships to survey",
+      "subproblems": [
+        "P1.1 food-web representation and change typology",
+        "P1.2 s(A) for 59 phases, seasonal pattern, three aggregate associations",
+        "P1.3 one additional stability measure versus s(A)",
+        "P2.1 two six-feature designs",
+        "P2.2 LOYO validation and information audit",
+        "P3.1 relationship selection for k=3/6/9",
+        "P3.2 baselines and performance versus k",
+        "P3.3 monitoring priority recommendation"
+      ],
+      "data": "4 xlsx / 203 KB from FRED IGB 1138.0; 1,239 flux records; 414 biomass rows; all downloaded and parsed",
+      "type": "continuous_modeling + network analysis + surrogate regression + experimental design",
+      "scores": {"data": 10, "team_tools": 9, "model_fit": 9, "time": 9, "innovation": 8},
+      "weighted": 9.05,
+      "evidence": "Data contract verified in this session: 59 phases x 21 records, one documented NA flux, s(A) reproduced against published D4 to 2.8e-6, loop weights reproduced to 2.6e-9"
+    },
+    {
+      "letter": "B",
+      "title": "Telescope Array Design for Black Hole Imaging",
+      "core": "Evaluate full-night (u,v) coverage, test central symmetry with closure phases, and rank 28 array-expansion plans",
+      "subproblems": ["coverage and graph structure", "closure-phase symmetry test", "array expansion recommendation"],
+      "data": "4 EHT CSV (~45,600 rows) + Telescope_Site_Matrix.csv; direct filename URLs returned 404, files sit in nested repo paths",
+      "type": "discrete_optimization + statistics + geometry",
+      "scores": {"data": 6, "team_tools": 6, "model_fit": 7, "time": 5, "innovation": 9},
+      "weighted": 6.45,
+      "evidence": "Highest visual ceiling, but requires circular statistics, multiple-testing control and 28 geometric re-evaluations; roughly twice the implementation load of A with more sign/combinatorics failure modes"
+    },
+    {
+      "letter": "C",
+      "title": "Human Motion and Sensor Placement",
+      "core": "Classify 12 activities from 17 IMUs, prune sensors, reconstruct whole-body motion, propose one extra sensor",
+      "subproblems": ["activity classifier", "sensor reduction", "motion reconstruction", "new-activity sensor"],
+      "data": "Single 8.79 GB zip from Figshare; no partial download; 30 participants x 170 channels at 60 Hz",
+      "type": "classification + signal processing + kinematics",
+      "scores": {"data": 2, "team_tools": 4, "model_fit": 6, "time": 2, "innovation": 7},
+      "weighted": 4.05,
+      "evidence": "Archive size alone exceeds the remaining time budget for download and processing; reconstruction also lacks an independent reference in the release"
+    },
+    {
+      "letter": "D",
+      "title": "How Does a Baby Name Spread Across the United States?",
+      "core": "Track state-level name diffusion, test neighbour early signals, choose six partner states, cluster spread patterns, test mechanism change",
+      "subproblems": ["early signal from other states", "six partner states", "spread pattern clusters", "mechanism change"],
+      "data": "SSA names.zip 7.9 MB + namesbystate.zip 24.4 MB downloaded; Census county adjacency file is Cloudflare-blocked, so the official neighbour graph needs a mirror",
+      "type": "data_analysis + spatial statistics",
+      "scores": {"data": 8, "team_tools": 8, "model_fit": 7, "time": 7, "innovation": 8},
+      "weighted": 7.6,
+      "evidence": "Cheapest data pipeline and strongest visual narrative, but the official adjacency source is unreachable and Q3/Q4 are judgement-heavy, which raises the risk of a descriptive rather than modelled paper"
+    }
+  ],
+  "selected": "A",
+  "rationale": "A is the only topic whose full modelling chain is already verified end to end in this environment: the four workbooks parse, the 8x8 matrices reproduce the published spectral abscissa to 2.8e-6, and the loop decomposition reproduces two published columns to better than 1e-7. Our strength is modelling plus coding with a numpy-only stack; A needs exactly that and no heavy solver. The paperwriter receives a small, fully cross-checked number set instead of a large, uncertain one.",
+  "rejected_alternatives": [
+    {"letter": "B", "reason": "Same ceiling but roughly double the implementation load (45,600 rows, circular statistics, 28 plans), and the direct data URLs in the prompt are not resolvable without digging through repository paths"},
+    {"letter": "C", "reason": "8.79 GB single archive is infeasible to download and process in the remaining 91 h; the release also provides no independent reference motion, weakening Task 3 validation"},
+    {"letter": "D", "reason": "Data pipeline is easy, but the mandated Census county-adjacency file is blocked by Cloudflare in this environment and the open-ended Q3/Q4 invite a descriptive rather than a modelled answer"}
+  ],
+  "risks_identified": [
+    {
+      "id": "R1",
+      "risk": "Aggregate statistics may fail to explain s(A), leaving P1.2 without a clean message",
+      "evidence": "s(A) depends on eigenvalue interactions, not on totals; the problem itself asks us to test whether totals imply stability",
+      "mitigation": "Report the three associations as hypothesis tests with explicit counterexample phases; if no association holds, that negative result is the finding and is framed as the information loss of single measures"
+    },
+    {
+      "id": "R2",
+      "risk": "Six-feature regression may overfit 59 points",
+      "evidence": "59 phases, 7 years; in-sample fit is easy, LOYO is not",
+      "mitigation": "Ridge with inner-CV penalty selection, LOYO as the only reported metric, and a mean-prediction baseline reported alongside"
+    },
+    {
+      "id": "R3",
+      "risk": "k-survey strategy may not beat the k=0 baseline",
+      "evidence": "First direct-regression probe gave k=3/6/9 worse than k=0 (0.0078 vs 0.0067 RMSE)",
+      "mitigation": "Compare direct regression, mean-imputation plus spectral computation and a hybrid; select by inner CV only, and report the honest outcome including the possibility that few readings help"
+    },
+    {
+      "id": "R4",
+      "risk": "The paper writer cannot reproduce numbers on another machine",
+      "evidence": "This sandbox cannot use pip or scipy",
+      "mitigation": "requirements.txt limited to numpy, pandas, matplotlib; a single run_all entry point; results and figures committed; registry mapping every number to script and output"
+    }
+  ]
+}

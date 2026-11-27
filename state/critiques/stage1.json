@@ -1,0 +1,43 @@
+{
+  "stage_id": 1,
+  "iteration": 0,
+  "variant": "stage_level",
+  "scores": {
+    "1_three_options_depth": {
+      "name": "candidate coverage and comparison depth",
+      "score": 9,
+      "evidence": "All four released problems were read in full and scored on the same five weighted dimensions, each with a one-line evidence note taken from the actual prompts and files"
+    },
+    "2_team_strength_match": {
+      "name": "team strength match",
+      "score": 9,
+      "evidence": "The team is modelling plus coding with a numpy-only stack, and the chosen topic needs exactly closed-form linear algebra, regression and subset search, with writing delegated to a separate paper writer"
+    },
+    "3_risk_identification": {
+      "name": "risk identification",
+      "score": 9,
+      "evidence": "Four substantive risks carry traceable evidence: aggregate-association failure, six-feature overfitting, a survey strategy that may not beat k=0 (already observed), and cross-machine reproducibility"
+    },
+    "4_time_feasibility": {
+      "name": "time feasibility",
+      "score": 8,
+      "evidence": "A's verified pipeline makes a runnable v0 realistic tonight, leaving roughly 40 h for the paper writer; B and C were rejected partly on this dimension"
+    },
+    "5_decision_record_quality": {
+      "name": "decision record quality",
+      "score": 9,
+      "evidence": "Selection and every rejection are traceable to prompt text, measured file sizes, or a reproduction error of 2.8e-6; no rejection rests on preference alone"
+    }
+  },
+  "min_score": 8,
+  "mean_score": 8.8,
+  "issues": [
+    {
+      "severity": "low",
+      "where": "dimension 4",
+      "detail": "time feasibility score is 8 because the paper writer window is assumed, not agreed",
+      "fix": "confirm the handoff date with the paper writer before stage 6; if it slips, cut P3.2 random-baseline repetitions first"
+    }
+  ],
+  "verdict": "pass"
+}

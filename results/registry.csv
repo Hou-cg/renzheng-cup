@@ -1,0 +1,10 @@
+number,script,output,column
+P1.2 s(A) per phase,src/foodweb/run_all.py:build_phase_table,results/phases.csv,s_A
+published cross-check,tests/test_reference.py,results/summary.json,reference_max_abs_err
+P1.2 association tests,src/foodweb/run_all.py:q1_associations,results/q1_associations.csv,"spearman,p_perm"
+P1.3 reactivity,src/foodweb/stability.py,results/phases.csv,rho_crit
+P2 predictions and errors,src/foodweb/run_all.py:q2,results/q2_metrics.json / q2_loyo_predictions.csv,-
+P2 feature importance,src/foodweb/run_all.py:q2,results/q2_importance.csv,delta_r2
+P3 error versus k,src/foodweb/run_all.py:q3,results/q3_metrics.csv,rmse
+P3 selected sets and priority,src/foodweb/run_all.py:q3,results/q3_selection.csv / q3_priority.csv,-
+P3 significance,src/foodweb/run_all.py:bootstrap_q3,results/q3_bootstrap.json,"delta_rmse,ci"

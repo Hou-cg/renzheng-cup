@@ -1,0 +1,9 @@
+# Runtime dependencies for the Lake Constance food-web study.
+# The model code itself needs only NumPy and pandas; matplotlib is required for
+# the figure step and nothing else.
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7      # figures only; the pipeline writes all numbers without it
+
+# Development / validation
+pytest>=8.0
