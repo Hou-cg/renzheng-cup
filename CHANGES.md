@@ -21,6 +21,13 @@ the confusion the rest of the project works to avoid, so:
 two things that cost the last reviewer an afternoon: the six-file coupling of every
 number, and a working fallback when `pip install` dies in a locked-down sandbox.
 
+One more fix came out of a cold-start test. Exporting `HEAD` to an empty directory
+and running it reproduced all 23 result tables and all 28 figure files byte for
+byte — but a fresh clone has no `data/raw/`, and until now that surfaced as a raw
+pandas traceback pointing at a missing xlsx, which reads like a broken repository.
+`io_fred` now checks for the workbook first and prints what to do (`python
+data/fetch.py`), where the hashes are, and that nothing else is required.
+
 ## v0.8 — year-block bootstrap for the significance claim
 
 The one statistic carrying the "not significant" conclusion was resampling the

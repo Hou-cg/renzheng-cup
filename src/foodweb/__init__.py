@@ -1,4 +1,4 @@
-﻿"""Lake Constance food-web stability under limited monitoring.
+"""Lake Constance food-web stability under limited monitoring.
 
 Modelling code for Problem A of the 2026 Certificate Authority Cup. The package
 is deliberately dependency-light: NumPy and pandas only, with matplotlib imported

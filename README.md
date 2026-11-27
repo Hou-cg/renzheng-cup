@@ -1,4 +1,4 @@
-﻿# Lake Constance food web — stability under limited monitoring
+# Lake Constance food web — stability under limited monitoring
 
 Reproducible modelling code for **2026 Certificate Authority Cup, Problem A**
 (Assessing Ecosystem Stability with Limited Monitoring). Given 59 seasonal

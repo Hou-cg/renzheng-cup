@@ -20,6 +20,26 @@ from . import config
 _FLOAT = re.compile(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?")
 
 
+def _require(path) -> None:
+    """Fail with an actionable message when the workbooks have not been fetched.
+
+    ``data/raw/`` is deliberately not tracked (CC BY 4.0, re-downloadable), so a
+    fresh clone has no workbooks until ``python data/fetch.py`` runs. Without this
+    guard the first thing a new user sees is a pandas traceback pointing at a
+    missing xlsx, which reads like a broken repository rather than a missing step.
+    """
+    if path.exists():
+        return
+    raise FileNotFoundError(
+        f"\n\nThe workbook {path.name!r} is not in {path.parent}.\n"
+        "The four FRED workbooks are not tracked in git (CC BY 4.0, re-downloadable).\n"
+        "Fetch and verify them first:\n\n"
+        "    python data/fetch.py\n\n"
+        "Or copy them manually into data/raw/; the pinned SHA-256 values are in\n"
+        "data/README.md. Nothing else is required.\n"
+    )
+
+
 def _clean_columns(df: pd.DataFrame, mapping: dict[str, str]) -> pd.DataFrame:
     """Rename messy published headers using a normalised lookup."""
     norm = {}
@@ -42,6 +62,7 @@ def read_d1(path=None) -> pd.DataFrame:
     analysis that does not involve total carbon flux.
     """
     path = path or config.DATA_RAW / config.RAW_FILES["flux"]
+    _require(path)
     df = pd.read_excel(path)
     df = _clean_columns(
         df,
@@ -67,6 +88,7 @@ def read_d1(path=None) -> pd.DataFrame:
 def read_d3(path=None) -> pd.DataFrame:
     """Return guild biomass and rates (413 records) from D3."""
     path = path or config.DATA_RAW / config.RAW_FILES["biomass"]
+    _require(path)
     df = pd.read_excel(path)
     df = _clean_columns(
         df,
@@ -93,6 +115,7 @@ def read_d3(path=None) -> pd.DataFrame:
 def read_d4(path=None) -> pd.DataFrame:
     """Return the published stability indices (D4) used only for cross-checks."""
     path = path or config.DATA_RAW / config.RAW_FILES["published"]
+    _require(path)
     df = pd.read_excel(path)
     df = _clean_columns(
         df,
@@ -122,6 +145,7 @@ def read_d2(path=None) -> dict[tuple[int, int], np.ndarray]:
     used in this project, so the returned matrices equal ``A.T``.
     """
     path = path or config.DATA_RAW / config.RAW_FILES["jacobian"]
+    _require(path)
     raw = pd.read_excel(path, header=None)
     blocks: dict[tuple[int, int], np.ndarray] = {}
     current: tuple[int, int] | None = None
