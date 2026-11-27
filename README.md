@@ -90,13 +90,13 @@ src/foodweb/
   features.py    the two six-feature designs
   models.py      ridge, LOYO folds, Spearman/Kendall, permutation test
   design.py      k-relationship selection and LOYO evaluation
-  figures.py     nine publication figures (matplotlib, lazy import)
+  figures.py     eleven publication figures (matplotlib, lazy import)
   run_all.py     one-command pipeline -> results/ + figures/
 tests/           contract, reference, protocol, determinism
 tools/           environment bootstrap and diagnostics
 data/            provenance, checksums, fetch script
 results/         every reported number (CSV/JSON)
-figures/         nine 300 dpi PNGs + manifest.json
+figures/         eleven 300 dpi PNGs + manifest.json
 ```
 
 ## Environment notes

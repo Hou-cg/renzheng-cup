@@ -302,6 +302,8 @@ def main() -> int:
         made.append(figures.q2_predictions(q2_out["predictions"]))
         made.append(figures.q3_error_curve(q3m))
         made.append(figures.q3_selection(q3sel))
+        made.append(figures.q1_change_typology_plot(typology))
+        made.append(figures.q3_priority_stability(q3sel))
         log(f"figures written: {len(made)}")
     except Exception as exc:  # noqa: BLE001
         log(f"figure step skipped: {type(exc).__name__}: {exc}")
@@ -329,11 +331,22 @@ def main() -> int:
     ]
     pd.DataFrame(registry).to_csv(config.RESULTS / "registry.csv", index=False)
 
+    data_map = {
+        "fig_01": "results/edges_long.csv",
+        "fig_02": "results/phases.csv",
+        "fig_03": "results/phases.csv|q1_associations.csv",
+        "fig_04": "results/phases.csv",
+        "fig_05": "results/phases.csv",
+        "fig_06": "results/q2_importance.csv",
+        "fig_07": "results/q2_loyo_predictions.csv",
+        "fig_08": "results/q3_metrics.csv",
+        "fig_09": "results/q3_selection.csv",
+        "fig_10": "results/q1_change_typology.csv",
+        "fig_11": "results/q3_selection.csv",
+    }
     manifest = [{"file": Path(p).name, "source": "src/foodweb/figures.py",
-                 "data": "results/phases.csv" if i < 5 else
-                         ("results/q2_importance.csv|q2_loyo_predictions.csv" if i < 7 else
-                          "results/q3_metrics.csv|q3_selection.csv")}
-                for i, p in enumerate(made)]
+                 "data": next((v for k, v in data_map.items() if Path(p).name.startswith(k)), "")}
+                for p in made]
     (config.FIGURES / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     log(f"done in {time.time() - T0:.1f}s")
     return 0

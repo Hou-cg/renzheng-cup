@@ -246,6 +246,79 @@ def q3_error_curve(metrics, name="fig_08_q3_error_vs_k.png"):
     return _save(fig, name)
 
 
+def q1_change_typology_plot(typology, name="fig_10_change_typology.png"):
+    """Three layers of change between consecutive phases of the same year."""
+    plt = _plt()
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.3))
+    fig.subplots_adjust(wspace=0.42)
+    x = np.arange(len(typology))
+
+    ax = axes[0]
+    ax.bar(x, typology["links_added"], width=0.8, color=PALETTE["pos"], label="links added")
+    ax.bar(x, -typology["links_removed"], width=0.8, color=PALETTE["neg"], label="links removed")
+    ax.axhline(0, color="#2c3e50", lw=0.6)
+    ax.set_xlabel("consecutive phase pairs (52)")
+    ax.set_ylabel("edge changes")
+    ax.legend(frameon=False, fontsize=7.5, loc="lower left")
+    ax.set_title(f"(a) topology: +{int(typology['links_added'].sum())} / "
+                 f"-{int(typology['links_removed'].sum())}", fontsize=9)
+
+    ax = axes[1]
+    vals = typology["flux_allocation_spearman"].dropna()
+    ax.hist(vals, bins=14, color="#117a65", alpha=0.85, edgecolor="white", linewidth=0.5)
+    med = float(vals.median())
+    ax.axvline(med, color=PALETTE["accent"], lw=1.1, ls="--")
+    ax.annotate(f"median {med:.2f}", xy=(med, ax.get_ylim()[1] * 0.85), xytext=(4, 0),
+                textcoords="offset points", fontsize=7.5, color=PALETTE["accent"])
+    ax.set_xlabel("rank correlation of flux allocation")
+    ax.set_ylabel("phase pairs")
+    ax.set_title("(b) carbon-flux allocation", fontsize=9)
+
+    ax = axes[2]
+    ax.plot(x, typology["mean_abs_delta_a"], color="#6c3483", lw=1.0, marker="o", ms=2.5)
+    imax = int(np.argmax(typology["mean_abs_delta_a"].to_numpy()))
+    ax.annotate(f"max {typology['mean_abs_delta_a'].iloc[imax]:.3f}",
+                xy=(imax, typology["mean_abs_delta_a"].iloc[imax]), xytext=(-78, -22),
+                textcoords="offset points", fontsize=7.5, color="#6c3483",
+                arrowprops=dict(arrowstyle="->", color="#6c3483", lw=0.7))
+    ax.set_xlabel("consecutive phase pairs (52)")
+    ax.set_ylabel("mean |Δa$_{ij}$|  [1/d]")
+    ax.set_title("(c) strength magnitudes", fontsize=9)
+    fig.suptitle("What changes between phases: topology, allocation, magnitude", fontsize=10, y=1.03)
+    return _save(fig, name)
+
+
+def q3_priority_stability(selection, name="fig_11_selection_stability.png"):
+    """Which relationships survive the seven leave-one-year-out folds."""
+    plt = _plt()
+    folds = sorted(selection["fold_year"].unique())
+    ks = [6, 9]
+    fig, axes = plt.subplots(1, len(ks), figsize=(10.2, 5.4), sharey=False)
+    fig.subplots_adjust(wspace=0.55)
+    for ax, k in zip(axes, ks):
+        sub = selection[selection["k"] == k]
+        counts = sub.groupby("pair_label")["fold_year"].nunique().sort_values(ascending=False)
+        labels = list(counts.index)
+        mat = np.zeros((len(labels), len(folds)))
+        for i, label in enumerate(labels):
+            for j, fold in enumerate(folds):
+                hit = sub[(sub["pair_label"] == label) & (sub["fold_year"] == fold)]
+                mat[i, j] = 1.0 if len(hit) else 0.0
+        im = ax.imshow(mat, aspect="auto", cmap="Blues", vmin=0, vmax=1)
+        ax.set_xticks(range(len(folds)))
+        ax.set_xticklabels(folds, fontsize=7.5)
+        ax.set_yticks(range(len(labels)))
+        ax.set_yticklabels(labels, fontsize=6.8)
+        if k != ks[0]:
+            ax.yaxis.tick_right()
+        ax.set_xlabel("held-out year")
+        ax.set_title(f"k = {k}", fontsize=9)
+    cbar = fig.colorbar(im, ax=axes, shrink=0.55, ticks=[0, 1], pad=0.12)
+    cbar.ax.set_yticklabels(["not selected", "selected"], fontsize=7)
+    fig.suptitle("Fold-to-fold stability of the surveyed relationship set", fontsize=10, y=0.98)
+    return _save(fig, name)
+
+
 def q3_selection(sel, name="fig_09_q3_selection_heatmap.png"):
     plt = _plt()
     pairs = sorted(sel["pair_label"].unique())
