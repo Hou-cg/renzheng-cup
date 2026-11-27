@@ -1,10 +1,10 @@
-[build-system]
+﻿[build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "foodweb"
-version = "0.6.0"
+version = "0.8.0"
 description = "Lake Constance food-web stability under limited monitoring (2026 Certificate Authority Cup, Problem A)"
 readme = "README.md"
 requires-python = ">=3.9"

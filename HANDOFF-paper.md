@@ -127,10 +127,20 @@ $$p=\frac{1+\#\{b:\lvert\rho^{*}_{b}\rvert\ge\lvert\hat\rho\rvert\}}{B+1}.$$
 A 2000-permutation test cannot resolve below $1/2001\approx5\times10^{-4}$; report
 $p<0.001$ rather than $p=0.0005$.
 
-Paired bootstrap over phases for the survey gain, $B=2000$:
+Paired bootstrap, $B=2000$, **two resampling schemes**. Let $e=(y-\hat y)^2$ and
+$y_{k,i}$ be the squared error of phase $i$ under budget $k$:
 
-$$\Delta^{(b)}=\sqrt{\tfrac1n\textstyle\sum_i e^{(b)}_{k,i}}-\sqrt{\tfrac1n\textstyle\sum_i e^{(b)}_{0,i}},
-\qquad e=(y-\hat y)^2 .$$
+$$\Delta^{(b)}=\sqrt{\tfrac1n\textstyle\sum_{i\in\mathcal{I}^{(b)}} e^{(b)}_{k,i}}-\sqrt{\tfrac1n\textstyle\sum_{i\in\mathcal{I}^{(b)}} e^{(b)}_{0,i}} .$$
+
+* **phases i.i.d.** ($\mathcal{I}^{(b)}$: 59 indices drawn with replacement) — the
+  scheme used in the first version of this analysis.
+* **year blocks** ($\mathcal{I}^{(b)}$: the seven years drawn with replacement,
+  all phases of a drawn year included) — this is the interval to quote, because
+  phases within a year are not independent.
+
+The block interval is 21–45 % wider for $k\ge5$ (45 % at $k=9$). Report the block interval;
+mention the i.i.d. one only to say it was narrower and why that was wrong.
+`fig_13` plots both.
 
 ### 2.8 P2 feature sets
 
@@ -187,7 +197,7 @@ These are the sentences the abstract and the section openings should land on.
 | **P2.1** | Two six-feature designs were built under the stated restrictions: a distributional one (edge counts plus strength moments) and a structural one (pairing, trophic span, feedback loops). |
 | **P2.2** | Under leave-one-year-out the structural design reaches $R^2=0.689$ (RMSE 0.004858) against 0.175 for the distributional one and $-0.033$ for the mean predictor — but one statistic does almost all the work: the dominant 3-cycle weight alone reaches $R^2=0.680$, while the four non-loop structural features together reach only 0.531. |
 | **P3.1** | For each fold we freeze a set of $k$ relationships on the six training years by greedy forward selection on inner-LOYO error, then reuse that set for every phase of the held-out year. |
-| **P3.2** | Error is 0.006868 at $k=0$; the selected set is *worse* than both baselines at $k\le4$ and first wins at $k=5$ (0.006329), improving to 0.005979 at $k=9$ — statistically indistinguishable from surveying all 21 relationships (0.005955) and 10.3 % better than random selection at the same budget (0.006667), though the paired bootstrap interval still contains zero (92.8 % of resamples improve). |
+| **P3.2** | Error is 0.006868 at $k=0$; the selected set is *worse* than both baselines at $k\le4$ and first wins at $k=5$ (0.006329), improving to 0.005979 at $k=9$ — statistically indistinguishable from surveying all 21 relationships (0.005955) and 10.3 % better than random selection at the same budget (0.006667); the 95 % interval for the $k=9$ gain, resampling the seven **years** rather than the 59 phases, is $[-0.00261, +0.00082]$, so the honest verdict is consistent improvement but not significant. |
 | **P3.3** | Survey **rotifers→fish (5→8)** and **herbivorous crustaceans→fish (6→8)** first (chosen in 7/7 folds), then **phytoplankton→heterotrophic flagellates (1→3)** and **phytoplankton→ciliates (1→4)** (6/7); everything below five items is uninformative, and *Bac-Herb, Cil-Herb, Cil-Rot* were never selected in any fold. |
 
 ---

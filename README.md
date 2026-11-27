@@ -1,4 +1,4 @@
-# Lake Constance food web — stability under limited monitoring
+﻿# Lake Constance food web — stability under limited monitoring
 
 Reproducible modelling code for **2026 Certificate Authority Cup, Problem A**
 (Assessing Ecosystem Stability with Limited Monitoring). Given 59 seasonal
@@ -102,8 +102,12 @@ random selection at **k = 5** (0.00633), then improves to 0.00616 at `k = 6`,
 gives 0.00596 — indistinguishable from `k = 9`, so nine well-chosen readings
 recover essentially all of the information in the full matrix. Random sets of the
 same size are consistently worse (0.00658 at `k = 6`, 0.00667 at `k = 9`). The
-paired bootstrap gives a 92.8 % chance that nine readings beat none, with the
-interval still including zero.
+paired bootstrap puts the `k = 9` gain at −0.00087 d⁻¹ with a 95 % interval of
+[−0.00261, +0.00082] once the **seven years** are resampled instead of the 59
+phases — the interval still includes zero, so the honest phrasing is "consistent
+improvement, not significant". Resampling phases independently (the naive scheme)
+gives an interval 17–31 % narrower (31 % at `k = 9`); both are in
+`q3_bootstrap.json`.
 
 ## Layout
 
@@ -117,13 +121,13 @@ src/foodweb/
   features.py    the two six-feature designs
   models.py      ridge, LOYO folds, Spearman/Kendall, permutation test
   design.py      k-relationship selection and LOYO evaluation
-  figures.py     twelve publication figures (matplotlib, lazy import)
+  figures.py     thirteen publication figures (matplotlib, lazy import)
   run_all.py     one-command pipeline -> results/ + figures/
 tests/           contract, reference, protocol, determinism, doc drift
 tools/           environment bootstrap, diagnostics, number checker, robustness
 data/            provenance, checksums, fetch script
 results/         every reported number (CSV/JSON) + NUMBERS.md (paste source)
-figures/         twelve 300 dpi PNGs + manifest.json
+figures/         thirteen 300 dpi PNGs + PDFs + manifest.json
 pyproject.toml   packaging metadata (pip install -e .); setup.py is a shim for old pip
 pytest.ini       test paths + pythonpath = src
 requirements.lock.txt   the exact stack the shipped numbers were verified on
@@ -143,7 +147,7 @@ requirements.lock.txt   the exact stack the shipped numbers were verified on
 
 ## Status
 
-`v0.6` — complete numerical pipeline, twelve figures, tests, robustness sweeps
+`v0.8` — complete numerical pipeline, thirteen figures, tests, robustness sweeps
 and handoff tables. Stage 8 (paper assembly) belongs to the paper writer; see
 `HANDOFF.md`.
 

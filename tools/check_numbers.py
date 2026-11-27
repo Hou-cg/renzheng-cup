@@ -114,6 +114,12 @@ def build_numbers() -> list[tuple[str, str, str]]:
         rows.append((f'P3 bootstrap k={item["k"]}', "delta RMSE", fmt(item["delta_rmse"], 5)))
         rows.append((f'P3 bootstrap k={item["k"]}', "CI low", fmt(item["ci_low"], 5)))
         rows.append((f'P3 bootstrap k={item["k"]}', "CI high", fmt(item["ci_high"], 5)))
+        rows.append((f'P3 year-block bootstrap k={item["k"]}', "delta RMSE",
+                     fmt(item["year_delta_rmse"], 5)))
+        rows.append((f'P3 year-block bootstrap k={item["k"]}', "CI low",
+                     fmt(item["year_ci_low"], 5)))
+        rows.append((f'P3 year-block bootstrap k={item["k"]}', "CI high",
+                     fmt(item["year_ci_high"], 5)))
     for year, phase in ((1987, 1), (1990, 2), (1991, 9)):
         row = phases[(phases["year"] == year) & (phases["phase"] == phase)].iloc[0]
         rows.append((f"P1 phase {year}-{phase}", "s(A)", fmt(float(row["s_A"]), 4)))

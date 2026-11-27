@@ -498,6 +498,45 @@ def q3_selection(sel, all_pairs=None, ks=(3, 6, 9), name="fig_09_q3_selection_he
     return _save(fig, name)
 
 
+def bootstrap_intervals(boots, name="fig_13_bootstrap_intervals.png"):
+    """95 % intervals for the survey gain, phase bootstrap versus year-block.
+
+    The whole "not statistically significant" claim rests on these intervals, so
+    plotting them is what makes the claim checkable. The year-block interval is
+    the honest one: phases inside a year are not independent observations.
+    """
+    plt = _plt()
+    ks = [int(b["k"]) for b in boots]
+    fig, ax = plt.subplots(figsize=(5.4, 3.7))
+    pos = np.arange(len(ks))
+    for i, b in enumerate(boots):
+        ax.plot([b["ci_low"], b["ci_high"]], [i + 0.16, i + 0.16], lw=1.0,
+                color=PALETTE["grey"], solid_capstyle="butt")
+        ax.plot([b["year_ci_low"], b["year_ci_high"]], [i - 0.16, i - 0.16], lw=2.6,
+                color="#1f4e79", solid_capstyle="butt", alpha=0.9)
+        ax.plot(b["delta_rmse"], i + 0.16, "o", ms=3.2, color=PALETTE["grey"])
+        ax.plot(b["year_delta_rmse"], i - 0.16, "o", ms=3.6, color="#1f4e79")
+    ax.axvline(0, color=PALETTE["neg"], ls="--", lw=1.0)
+    ax.set_yticks(pos)
+    ax.set_yticklabels([f"k = {k}" for k in ks], fontsize=8)
+    ax.set_ylim(-0.7, len(ks) - 0.3)
+    ax.set_xlabel("ΔRMSE against $k=0$  [d$^{-1}$]\nnegative = better than no readings")
+    ax.set_title("Survey gain and its uncertainty", fontsize=10)
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[
+        Line2D([], [], color=PALETTE["grey"], lw=1.0, marker="o", ms=3.2,
+               label="phases resampled (i.i.d.)"),
+        Line2D([], [], color="#1f4e79", lw=2.6, marker="o", ms=3.6,
+               label="years resampled (block)")],
+        frameon=False, fontsize=7.2, loc="lower left")
+    crossed = sum(1 for b in boots if b["year_ci_low"] <= 0 <= b["year_ci_high"])
+    fig.text(0.5, -0.16,
+             f"{crossed} of {len(boots)} year-block intervals contain zero; only k = 1 "
+             "excludes it, and on the wrong side.",
+             ha="center", fontsize=6.6, color=PALETTE["grey"])
+    return _save(fig, name)
+
+
 def by_year_panel(q1_year, q2_year, name="fig_12_by_year.png"):
     """Between-year and within-year structure: s(A) spread and LOYO skill by year.
 

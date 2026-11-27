@@ -515,6 +515,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | CI low | -0.00009 |
 | CI high | 0.00128 |
 
+## P3 year-block bootstrap k=1
+
+| quantity | value |
+|---|---|
+| delta RMSE | 0.00056 |
+| CI low | 0.00003 |
+| CI high | 0.00120 |
+
 ## P3 bootstrap k=2
 
 | quantity | value |
@@ -522,6 +530,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | delta RMSE | 0.00057 |
 | CI low | -0.00027 |
 | CI high | 0.00152 |
+
+## P3 year-block bootstrap k=2
+
+| quantity | value |
+|---|---|
+| delta RMSE | 0.00058 |
+| CI low | -0.00025 |
+| CI high | 0.00160 |
 
 ## P3 bootstrap k=3
 
@@ -531,6 +547,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | CI low | -0.00080 |
 | CI high | 0.00100 |
 
+## P3 year-block bootstrap k=3
+
+| quantity | value |
+|---|---|
+| delta RMSE | 0.00008 |
+| CI low | -0.00089 |
+| CI high | 0.00114 |
+
 ## P3 bootstrap k=4
 
 | quantity | value |
@@ -538,6 +562,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | delta RMSE | 0.00010 |
 | CI low | -0.00110 |
 | CI high | 0.00146 |
+
+## P3 year-block bootstrap k=4
+
+| quantity | value |
+|---|---|
+| delta RMSE | 0.00011 |
+| CI low | -0.00121 |
+| CI high | 0.00182 |
 
 ## P3 bootstrap k=5
 
@@ -547,6 +579,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | CI low | -0.00169 |
 | CI high | 0.00060 |
 
+## P3 year-block bootstrap k=5
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00052 |
+| CI low | -0.00202 |
+| CI high | 0.00087 |
+
 ## P3 bootstrap k=6
 
 | quantity | value |
@@ -554,6 +594,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | delta RMSE | -0.00069 |
 | CI low | -0.00193 |
 | CI high | 0.00046 |
+
+## P3 year-block bootstrap k=6
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00070 |
+| CI low | -0.00235 |
+| CI high | 0.00060 |
 
 ## P3 bootstrap k=7
 
@@ -563,6 +611,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | CI low | -0.00188 |
 | CI high | 0.00058 |
 
+## P3 year-block bootstrap k=7
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00063 |
+| CI low | -0.00231 |
+| CI high | 0.00097 |
+
 ## P3 bootstrap k=8
 
 | quantity | value |
@@ -570,6 +626,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | delta RMSE | -0.00060 |
 | CI low | -0.00188 |
 | CI high | 0.00063 |
+
+## P3 year-block bootstrap k=8
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00061 |
+| CI low | -0.00240 |
+| CI high | 0.00109 |
 
 ## P3 bootstrap k=9
 
@@ -579,6 +643,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | CI low | -0.00204 |
 | CI high | 0.00033 |
 
+## P3 year-block bootstrap k=9
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00087 |
+| CI low | -0.00261 |
+| CI high | 0.00082 |
+
 ## P3 bootstrap k=21
 
 | quantity | value |
@@ -586,6 +658,14 @@ Copy only from this file; it is regenerated from `results/` on every run.
 | delta RMSE | -0.00090 |
 | CI low | -0.00203 |
 | CI high | 0.00014 |
+
+## P3 year-block bootstrap k=21
+
+| quantity | value |
+|---|---|
+| delta RMSE | -0.00089 |
+| CI low | -0.00228 |
+| CI high | 0.00034 |
 
 ## P1 phase 1987-1
 

@@ -9,4 +9,4 @@ P2 error by year,src/foodweb/run_all.py:q2,results/q2_by_year.csv,"rmse_A,rmse_B
 P1 s(A) by year,src/foodweb/run_all.py:q1_by_year,results/q1_by_year.csv,"mean_s_A,share_of_variance"
 P3 error versus k,src/foodweb/run_all.py:q3,results/q3_metrics.csv,rmse
 P3 selected sets and priority,src/foodweb/run_all.py:q3,results/q3_selection.csv / q3_priority.csv,-
-P3 significance,src/foodweb/run_all.py:bootstrap_q3,results/q3_bootstrap.json,"delta_rmse,ci"
+P3 significance,src/foodweb/run_all.py:bootstrap_q3,results/q3_bootstrap.json,"delta_rmse,ci_low,ci_high,year_ci_low,year_ci_high"

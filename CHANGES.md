@@ -1,5 +1,47 @@
 # Changelog
 
+## v0.8 — year-block bootstrap for the significance claim
+
+The one statistic carrying the "not significant" conclusion was resampling the
+59 phases as if they were independent observations. They are not: phases inside a
+year share a season and a community state. This release fixes that.
+
+**What changed**
+
+- `bootstrap_q3` now reports **both** schemes in `q3_bootstrap.json`: the original
+  i.i.d.-phase interval plus a **year-block** interval that resamples the seven
+  years with replacement. Both are paired (the same phases feed both arms).
+- New `fig_13_bootstrap_intervals.png` plots the point estimate and both intervals
+  per budget, so the significance claim is checkable by eye.
+- `check_numbers.py` emits the year-block endpoints too, so the new numbers are
+  traceable like every other one.
+
+**What it shows**
+
+| $k$ | phases i.i.d. | year blocks |
+|---:|---|---|
+| 6 | [−0.00193, +0.00046] | [−0.00235, +0.00060] |
+| 9 | [−0.00204, +0.00033] | [−0.00261, +0.00082] |
+
+The block interval is 21–45 % wider for $k \ge 5$ (45 % at $k = 9$). The headline is unchanged —
+"consistent improvement, interval includes zero" — but it now rests on the
+defensible interval rather than the optimistic one.
+
+One result is new: at $k = 1$ the block interval is **[+0.00003, +0.00120]**,
+which excludes zero on the *wrong* side. One reading is worse than none at the
+95 % level, barely. That matches the raw error (0.007398 vs 0.006868) and is now
+the sharpest defensible statement about small budgets.
+
+**Documents**
+
+- `HANDOFF.md` §2.4 holds both intervals side by side; §4 claim 5 and the `fig_13`
+  caption are updated.
+- `HANDOFF-paper.md` §2.7 states the two schemes and which one to quote; the P3.2
+  one-liner now cites the block interval.
+- `HANDOFF-model.md` W6 is marked resolved with the numbers; backlog item 1 is
+  struck through and items 2–4 are now the cheap three.
+- `HANDOFF-figures.md` lists 13 figures and their print sizes.
+
 ## v0.7 — handoff pack for the three downstream roles
 
 The v0.6 bundle was correct but only spoke to the paper writer. This release turns

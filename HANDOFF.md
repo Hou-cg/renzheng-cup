@@ -26,7 +26,7 @@ Repository root: `A-foodweb/`. All paths are relative to it.
 | P2.1 | two six-feature designs | `results/q2_features_A.csv`, `q2_features_B.csv` |
 | P2.2 | LOYO validation, drop-one + single-feature ablation, **performance by year**, failure list | `results/q2_metrics.json`, `q2_loyo_predictions.csv`, `q2_importance.csv`, `q2_single.csv`, `q2_by_year.csv`, `q2_failure.csv`, `figures/fig_06/07/12` |
 | P3.1 | fixed relationship sets for the whole budget axis k = 0..9 plus k = 21 | `results/q3_selection.csv` |
-| P3.2 | error versus k, pooled random baseline, bootstrap | `results/q3_metrics.csv`, `q3_bootstrap.json`, `figures/fig_08` |
+| P3.2 | error versus k, pooled random baseline, phase **and** year-block bootstrap | `results/q3_metrics.csv`, `q3_bootstrap.json`, `figures/fig_08/13` |
 | P3.3 | monitoring priority ranking | `results/q3_priority.csv`, `figures/fig_09/11` |
 
 ---
@@ -197,20 +197,41 @@ Exhaustive k = 3 search gives 0.007112 versus 0.006917 for greedy — exhaustive
 bottleneck"; it is evidence that the inner-LOYO selection criterion is unreliable
 at k = 3, and it supports point 1 above.
 
-Paired bootstrap over phases (`q3_bootstrap.json`, all k):
+Paired bootstrap (`q3_bootstrap.json`) — **two resampling schemes**:
 
-| k | Δ RMSE vs k=0 | 95 % interval | share of resamples improved |
-|---|---|---|---|
-| 1 | +0.00054 | [−0.00009, +0.00128] | 5.1 % |
-| 2 | +0.00057 | [−0.00027, +0.00152] | 9.8 % |
-| 3 | +0.00007 | [−0.00080, +0.00100] | 45.2 % |
-| 4 | +0.00010 | [−0.00110, +0.00146] | 45.7 % |
-| 5 | −0.00052 | [−0.00169, +0.00060] | 80.4 % |
-| 6 | −0.00069 | [−0.00193, +0.00046] | 87.2 % |
-| 7 | −0.00063 | [−0.00188, +0.00058] | 84.3 % |
-| 8 | −0.00060 | [−0.00188, +0.00063] | 82.3 % |
-| 9 | −0.00086 | [−0.00204, +0.00033] | 92.8 % |
-| 21 | −0.00090 | [−0.00203, +0.00014] | 95.6 % |
+| k | ΔRMSE vs k=0 | i.i.d. phases: 95 % CI | year blocks: ΔRMSE | year blocks: 95 % CI | share improved (year) |
+|---|---|---|---|---|---|
+| 1 | +0.00054 | [−0.00009, +0.00128] | +0.00056 | [+0.00003, +0.00120] | 1.9 % |
+| 2 | +0.00057 | [−0.00027, +0.00152] | +0.00058 | [−0.00025, +0.00160] | 10.2 % |
+| 3 | +0.00007 | [−0.00080, +0.00100] | +0.00008 | [−0.00089, +0.00114] | 46.5 % |
+| 4 | +0.00010 | [−0.00110, +0.00146] | +0.00011 | [−0.00121, +0.00182] | 46.3 % |
+| 5 | −0.00052 | [−0.00169, +0.00060] | −0.00052 | [−0.00202, +0.00087] | 74.2 % |
+| 6 | −0.00069 | [−0.00193, +0.00046] | −0.00070 | [−0.00235, +0.00060] | 83.8 % |
+| 7 | −0.00063 | [−0.00188, +0.00058] | −0.00063 | [−0.00231, +0.00097] | 77.1 % |
+| 8 | −0.00060 | [−0.00188, +0.00063] | −0.00061 | [−0.00240, +0.00109] | 76.1 % |
+| 9 | −0.00086 | [−0.00204, +0.00033] | −0.00087 | [−0.00261, +0.00082] | 85.2 % |
+| 21 | −0.00090 | [−0.00203, +0.00014] | −0.00089 | [−0.00228, +0.00034] | 90.8 % |
+
+**Why two schemes.** Phases inside a year share a season and a community state, so
+they are not independent observations. Resampling the 59 phases i.i.d. — the first
+version of this analysis — gave intervals that were too narrow for every k ≥ 2.
+Resampling the **seven year blocks** with replacement preserves the within-year
+correlation and is the interval the paper should quote. It is wider by 21–45 % for $k \ge 5$ (45 % at
+k = 9).
+
+**What this does and does not change.**
+
+* It does **not** rescue the significance claim: 9 of 10 year-block intervals
+  contain zero, and at k = 9 the interval is [−0.00261, +0.00082]. "Consistent
+  improvement, interval includes zero" remains the correct sentence.
+* It **sharpens the boundary**: at k = 1 the year-block interval is
+  [+0.00003, +0.00120], i.e. one reading is worse than no reading at the 95 %
+  level — barely, but on the wrong side of zero, which is the same story as the
+  raw k = 1 RMSE (0.007398 vs 0.006868). Quote it as "the interval just excludes
+  zero", not as a strong effect.
+* The share-of-resamples-improved statistic drops under the block scheme (k = 9:
+  92.8 % → 85.2 %), because a block draw reweights the years. Use the year-block
+  number if the sentence mentions resampling at all.
 
 **Survey priority** (`q3_priority.csv`, from the k=9 selections over seven folds):
 
@@ -242,7 +263,8 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 | `fig_09_q3_selection_heatmap.png` | **Figure 9.** How often each of the **21** candidate relationships enters the selected set across the seven folds, for `k = 3, 6, 9`. Cells marked `0` are never selected and are candidates for dropping from the survey. Two fish-feeding links are selected in every fold at `k = 9`. |
 | `fig_10_change_typology.png` | **Figure 10.** What changes between consecutive phases: (a) links gained and lost over the 52 transitions (+16 / −28), (b) the rank correlation of carbon-flux allocation (median 0.81), and (c) the mean absolute change in interaction strength. Topology is the volatile layer; flux allocation is the persistent one. |
 | `fig_11_selection_stability.png` | **Figure 11.** Fold-to-fold stability of the surveyed set at `k = 6` and `k = 9`; rows are the candidates that are chosen at least once, columns the seven held-out years. The same four relationships are chosen in every fold at `k = 6`, while the lower rows act as fold-specific substitutes. |
-| `fig_12_by_year.png` | **Figure 12.** Between-year and within-year structure. (a) `s(A)` by year, bars are means with ±1 sd and triangles mark each year's extremes; year explains only 10 % of the variance, so the seasonal cycle dominates. (b) LOYO R² of both six-feature designs in each held-out year; 1988 and 1993 are the hard years. |
+| `fig_12_by_year.png` | **Figure 12.** Between-year and within-year structure. (a) `s(A)` by year, mean bar with the within-year min–max range; year explains only 10 % of the variance, so the seasonal cycle dominates. (b) LOYO R² of both six-feature designs in each held-out year; 1988 and 1993 are the hard years. |
+| `fig_13_bootstrap_intervals.png` | **Figure 13.** The survey gain and its uncertainty. For each budget, the point estimate and 95 % interval of ΔRMSE against `k = 0`, under two resampling schemes: phases i.i.d. (thin grey) and year blocks (thick blue). The block interval is 21–45 % wider for `k >= 5` (45 % at `k = 9`); 9 of 10 contain zero, and the exception is `k = 1`, which excludes zero on the wrong side. |
 
 `figures/manifest.json` maps each file to its generator and data source.
 
@@ -265,7 +287,12 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 4. Selection beats chance at equal budget: at k=9, 0.00598 versus 0.00667 for
    random sets; and nine readings match all twenty-one (0.00596).
 5. The improvement is *not* statistically significant at the 95 % level; the
-   honest phrasing is "consistent improvement, interval includes zero".
+   honest phrasing is "consistent improvement, interval includes zero". The
+   year-block interval — the defensible one — still contains zero for 9 of the 10
+   budgets tested. The single exception is `k = 1`, where the interval is
+   [+0.00003, +0.00120]: one reading is *worse* than none at the 95 % level.
+   That is consistent with the raw error (0.007398 vs 0.006868) and it is the
+   sharpest statement the data supports about small budgets.
 
 **Claims to avoid:**
 

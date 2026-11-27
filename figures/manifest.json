@@ -70,5 +70,11 @@
     "source": "src/foodweb/figures.py",
     "vector": "fig_12_by_year.pdf",
     "data": "results/q1_by_year.csv|q2_by_year.csv"
+  },
+  {
+    "file": "fig_13_bootstrap_intervals.png",
+    "source": "src/foodweb/figures.py",
+    "vector": "fig_13_bootstrap_intervals.pdf",
+    "data": "results/q3_bootstrap.json"
   }
 ]

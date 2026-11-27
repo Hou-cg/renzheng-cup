@@ -317,20 +317,47 @@ def q3(d1, mats, y, years, bio):
 
 
 def bootstrap_q3(pred: pd.DataFrame, k: int, n_boot: int = 2000, seed: int = 0) -> dict:
-    """Paired bootstrap over phases for the RMSE gain of k readings over k=0."""
+    """Paired bootstrap of RMSE(k) - RMSE(0), under two resampling schemes.
+
+    ``phase`` treats the 59 phases as independent, which is what the first version
+    of this analysis did. ``year`` resamples the seven year blocks with
+    replacement instead: phases inside a year share a season and a community
+    state, so the independent scheme understates the uncertainty.
+
+    Both draw the *same phases for both arms* (paired), so the comparison is
+    within-phase and the between-phase variance cancels as far as possible.
+    """
     rng = np.random.default_rng(seed)
-    e0 = (pred["s_true"] - pred["k0"]).to_numpy() ** 2
-    ek = (pred["s_true"] - pred[f"k{k}"]).to_numpy() ** 2
+    truth = pred["s_true"].to_numpy()
+    e0 = (truth - pred["k0"].to_numpy()) ** 2
+    ek = (truth - pred[f"k{k}"].to_numpy()) ** 2
     n = len(e0)
-    gains = []
-    for _ in range(n_boot):
+    years = pred["year"].to_numpy()
+    blocks = [np.where(years == year)[0] for year in np.unique(years)]
+
+    phase_gains = np.empty(n_boot)
+    year_gains = np.empty(n_boot)
+    for b in range(n_boot):
         idx = rng.integers(0, n, n)
-        gains.append(np.sqrt(ek[idx].mean()) - np.sqrt(e0[idx].mean()))
-    gains = np.array(gains)
-    return {"k": k, "delta_rmse": float(gains.mean()),
-            "ci_low": float(np.quantile(gains, 0.025)),
-            "ci_high": float(np.quantile(gains, 0.975)),
-            "share_improved": float((gains < 0).mean())}
+        phase_gains[b] = np.sqrt(ek[idx].mean()) - np.sqrt(e0[idx].mean())
+    for b in range(n_boot):
+        pick = rng.integers(0, len(blocks), len(blocks))
+        idx = np.concatenate([blocks[i] for i in pick])
+        year_gains[b] = np.sqrt(ek[idx].mean()) - np.sqrt(e0[idx].mean())
+
+    def summarise(gains: np.ndarray) -> dict:
+        return {"delta_rmse": float(gains.mean()),
+                "ci_low": float(np.quantile(gains, 0.025)),
+                "ci_high": float(np.quantile(gains, 0.975)),
+                "share_improved": float((gains < 0).mean())}
+
+    phase = summarise(phase_gains)
+    year = summarise(year_gains)
+    return {"k": k, **phase,
+            "year_delta_rmse": year["delta_rmse"],
+            "year_ci_low": year["ci_low"],
+            "year_ci_high": year["ci_high"],
+            "year_share_improved": year["share_improved"]}
 
 
 def main() -> int:
@@ -431,6 +458,7 @@ def main() -> int:
         made.append(figures.q1_change_typology_plot(typology))
         made.append(figures.q3_priority_stability(q3sel))
         made.append(figures.by_year_panel(by_year, q2_out["by_year"]))
+        made.append(figures.bootstrap_intervals(boots))
         figures.write_print_size_report(config.FIGURES / "print_sizes.csv")
         log(f"figures written: {len(made)}; " + figures.print_size_summary())
     except Exception as exc:  # noqa: BLE001
@@ -459,7 +487,8 @@ def main() -> int:
         {"number": "P3 selected sets and priority", "script": "src/foodweb/run_all.py:q3",
          "output": "results/q3_selection.csv / q3_priority.csv", "column": "-"},
         {"number": "P3 significance", "script": "src/foodweb/run_all.py:bootstrap_q3",
-         "output": "results/q3_bootstrap.json", "column": "delta_rmse,ci"},
+         "output": "results/q3_bootstrap.json",
+         "column": "delta_rmse,ci_low,ci_high,year_ci_low,year_ci_high"},
     ]
     pd.DataFrame(registry).to_csv(config.RESULTS / "registry.csv", index=False)
 
@@ -476,6 +505,7 @@ def main() -> int:
         "fig_10": "results/q1_change_typology.csv",
         "fig_11": "results/q3_selection.csv",
         "fig_12": "results/q1_by_year.csv|q2_by_year.csv",
+        "fig_13": "results/q3_bootstrap.json",
     }
     manifest = [{"file": Path(p).name, "source": "src/foodweb/figures.py",
                  "vector": Path(p).with_suffix(".pdf").name,

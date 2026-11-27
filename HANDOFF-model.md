@@ -103,13 +103,33 @@ as "more monitoring is better". If a fix is wanted: repeat the inner CV, average
 selection frequency across folds, or rank candidates by mean marginal gain instead
 of an argmin path.
 
-### W6 — The bootstrap interval is probably too narrow
+### W6 — RESOLVED in v0.8: the bootstrap interval was too narrow
 
-`q3_bootstrap.json` resamples the 59 phases independently, but phases inside a year
-are serially related. A year-block bootstrap (resample the seven years) would widen
-the interval. Since the headline conclusion is "consistent improvement, interval
-includes zero", a wider interval *strengthens* the claim rather than threatening
-it — this is the cheapest credibility win on the list.
+This was the cheapest credibility item on the list and it has been done. The
+original analysis resampled the 59 phases independently, but phases inside a year
+share a season and a community state. `q3_bootstrap.json` now reports **both**
+schemes and `fig_13` plots them side by side.
+
+The year-block interval is **21–45 % wider** for $k \ge 5$ (45 % at $k = 9$):
+
+| $k$ | phases i.i.d. | year blocks | conclusion |
+|---:|---|---|---|
+| 6 | [−0.00193, +0.00046] | [−0.00235, +0.00060] | zero inside both |
+| 9 | [−0.00204, +0.00033] | [−0.00261, +0.00082] | zero inside both |
+| 21 | [−0.00203, +0.00014] | [−0.00228, +0.00034] | zero inside both |
+
+So the headline does not change — "consistent improvement, interval includes zero"
+is still right, and now it is right for the defensible interval rather than the
+optimistic one.
+
+One result *is* new: at $k = 1$ the year-block interval is
+**[+0.00003, +0.00120]**, which excludes zero on the wrong side. One reading is
+worse than none at the 95 % level, barely. Report it as "the interval just
+excludes zero", not as an effect.
+
+Remaining caveat: seven clusters is few, so the percentile endpoints are
+themselves uncertain. If someone wants to go further, a BCa interval or a
+studentised version would be the upgrade; it is not worth the hours.
 
 ### W7 — F1 is a weak diagnostic and the prescribed threshold is not optimal
 
@@ -136,6 +156,7 @@ From `results/robustness.json` and the ablation tables.
 | ridge α = 1 / 10 / 100 | RMSE 0.006729 / **0.005722** / 0.005853 | insensitive; α = 10 is best here |
 | $k \le 4$ | selected set worse than $k=0$ and worse than random | selection signal below noise |
 | $k = 21$ | 51 predictors, 51–53 rows | saturated fit |
+| year-block bootstrap, $k \ge 5$ | interval 21–45 % wider than i.i.d. (widest at $k=9$) | i.i.d. interval was too narrow; conclusion unchanged |
 | held-out 1988 | $R^2$ of B = 0.133 | hardest year; low-$s(A)$ regime |
 | held-out 1990 | $R^2$ of B = 0.797 | easiest year; widest range |
 | compression residual | under-predicts 1992-5, 1990-3, 1993-4, 1990-6, 1987-1, 1993-2; over-predicts 1988-2, 1989-7, 1987-4 | compresses toward the middle |
@@ -146,7 +167,7 @@ From `results/robustness.json` and the ablation tables.
 
 | # | Experiment | Why it matters | Cost | Value |
 |---|---|---|---|---|
-| 1 | **Year-block bootstrap** (resample 7 years, not 59 phases) | the significance claim rests on this interval; current one is too narrow | 2 h | high |
+| ~~1~~ | ~~**Year-block bootstrap**~~ | **done in v0.8** — intervals are 21–45 % wider, conclusion unchanged, $k=1$ now excludes zero on the wrong side | — | ✅ |
 | 2 | **Fixed-α headline** + re-report drop-one | removes W3, makes every importance number stable | 1 h | high |
 | 3 | **Defensible $k=21$ bound** (stronger α or low-rank summary) | turns a saturated fit into a real ceiling | 1 h | med-high |
 | 4 | **Second loop statistic** (second-largest 3-cycle, loop asymmetry, sign balance) | tests whether the compression is genuinely structural or a single proxy (W1) | 1 h | med |
@@ -154,7 +175,7 @@ From `results/robustness.json` and the ablation tables.
 | 6 | **Stabilise low-budget selection** (repeated inner CV, gain-ranked sets) | fixes W5 or proves it is intrinsic | 3 h | med |
 | 7 | **Leave-two-years-out** | robustness of the LOYO design itself | 2 h | low |
 
-Items 1–3 are cheap and all three are about *defensibility* rather than new
+Items 2–4 are cheap and all three are about *defensibility* rather than new
 science. If only three hours are available, do those.
 
 ---
