@@ -113,9 +113,9 @@ figures/         eleven 300 dpi PNGs + manifest.json
 
 ## Status
 
-`v0.1` — complete numerical pipeline, figures, tests and handoff tables.
-Robustness reporting beyond the paired bootstrap (multiplicative noise on `a_ij`,
-threshold sensitivity) is scheduled next; see `HANDOFF.md`.
+`v0.2` — complete numerical pipeline, eleven figures, tests, robustness sweeps
+and handoff tables. Stage 8 (paper assembly) belongs to the paper writer; see
+`HANDOFF.md`.
 
 ## Data and licence
 

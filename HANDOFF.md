@@ -124,6 +124,8 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 | `fig_07_q2_pred_vs_true.png` | **Figure 7.** Leave-one-year-out predictions against the full-matrix `s(A)` for the mean baseline (a), Approach A (b) and Approach B (c), with RMSE and R² annotated. |
 | `fig_08_q3_error_vs_k.png` | **Figure 8.** Leave-one-year-out RMSE of `s(A)` as a function of the survey budget `k`, for the selected sets (blue), the mean of 100 random sets of the same size (grey) and the no-reading baseline (dashed). Percentages are changes relative to `k = 0`. |
 | `fig_09_q3_selection_heatmap.png` | **Figure 9.** How often each of the 21 candidate relationships enters the selected set across the seven folds, for `k = 3, 6, 9`. Two fish-feeding links are selected in every fold at `k = 9`. |
+| `fig_10_change_typology.png` | **Figure 10.** What changes between consecutive phases: (a) links gained and lost over the 52 transitions (+16 / −28), (b) the rank correlation of carbon-flux allocation (median 0.81), and (c) the mean absolute change in interaction strength. Topology is the volatile layer; flux allocation is the persistent one. |
+| `fig_11_selection_stability.png` | **Figure 11.** Fold-to-fold stability of the surveyed set at `k = 6` and `k = 9`; rows are the 21 candidates, columns the seven held-out years. Four relationships are chosen in every fold at `k = 6`, while the lower rows act as fold-specific substitutes. |
 
 `figures/manifest.json` maps each file to its generator and data source.
 
@@ -205,6 +207,6 @@ guaranteed beyond it".
 
 | Item | Owner | Note |
 |---|---|---|
-| Figure for the change typology (P1.1) | coding/paper | data ready in `q1_change_typology.csv` |
 | Abstract numbers must be re-read from `summary.json` after any rerun | paper | never retype from this file alone |
 | AI-use disclosure, if required by the competition | paper | log kept in the decision file |
+| Optional: a second stability measure beyond reactivity (unequal self-regulation) | coding | listed as future work in the model evaluation, not needed for a complete answer |
