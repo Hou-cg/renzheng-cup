@@ -38,14 +38,82 @@ def _plt():
 
 
 def _save(fig, name: str) -> str:
-    """Save a figure at 300 dpi into figures/ and return its path."""
+    """Save a figure at 300 dpi plus a vector PDF, and record its print size.
+
+    The PDF is for LaTeX or any print pipeline that wants vectors; Word users
+    take the PNG. Both are written next to each other with the same stem.
+    """
     config.ensure_dirs()
     path = config.FIGURES / name
     fig.savefig(path, bbox_inches="tight", facecolor="white")
+    # The PDF backend stamps every file with a creation date, which makes two
+    # runs seconds apart differ byte for byte. Dropping the timestamps keeps the
+    # vector output reproducible, so the committed figures never show up as
+    # spurious diffs.
+    fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight", facecolor="white",
+                metadata={"CreationDate": None, "ModDate": None})
+    _record_print_size(fig, name)
     import matplotlib.pyplot as plt
 
     plt.close(fig)
     return str(path)
+
+
+# Minimum legible point size once the figure is placed on the page.
+MIN_PRINT_PT = 8.0
+# A4 (21.0 cm) minus the template's 3.17 cm margins on both sides.
+FULL_WIDTH_CM = 14.66
+HALF_WIDTH_CM = 7.1
+_PRINT_ROWS: list[dict] = []
+
+
+def _record_print_size(fig, name: str) -> None:
+    """Log the effective point size after scaling the figure to page width.
+
+    A figure drawn 30 cm wide and then placed at 15 cm has all its text halved,
+    so a 9 pt label prints at 4.5 pt. This check makes that failure visible in
+    the pipeline output instead of only in the printed page.
+    """
+    import matplotlib.pyplot as plt
+
+    width_in = float(fig.get_size_inches()[0])
+    base_pt = float(plt.rcParams["font.size"])
+    width_cm = width_in * 2.54
+    pt_full = base_pt * FULL_WIDTH_CM / width_cm
+    _PRINT_ROWS.append({
+        "figure": name,
+        "width_cm": round(width_cm, 1),
+        "base_pt": base_pt,
+        "pt_at_page_width": round(pt_full, 1),
+        "pt_at_half_width": round(base_pt * HALF_WIDTH_CM / width_cm, 1),
+        "status": "ok" if pt_full >= MIN_PRINT_PT else "too small",
+    })
+
+
+def write_print_size_report(path) -> str:
+    """Write the per-figure print-size table collected during the run."""
+    import csv
+
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=["figure", "width_cm", "base_pt",
+                                                "pt_at_page_width", "pt_at_half_width",
+                                                "status"])
+        writer.writeheader()
+        writer.writerows(_PRINT_ROWS)
+    return str(path)
+
+
+def print_size_summary() -> str:
+    """One-line verdict over every figure drawn in this process."""
+    bad = [r for r in _PRINT_ROWS if r["status"] != "ok"]
+    if not _PRINT_ROWS:
+        return "no figures recorded"
+    if not bad:
+        return f"all {len(_PRINT_ROWS)} figures stay >= {MIN_PRINT_PT:.0f} pt at {FULL_WIDTH_CM:.1f} cm"
+    worst = min(bad, key=lambda r: r["pt_at_page_width"])
+    return (f"{len(bad)} of {len(_PRINT_ROWS)} figures print below {MIN_PRINT_PT:.0f} pt at "
+            f"{FULL_WIDTH_CM:.1f} cm (worst: {worst['figure']} at "
+            f"{worst['pt_at_page_width']} pt)")
 
 
 def network_panels(mats, keys, labels, name="fig_01_network_two_phases.png"):

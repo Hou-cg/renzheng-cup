@@ -431,7 +431,8 @@ def main() -> int:
         made.append(figures.q1_change_typology_plot(typology))
         made.append(figures.q3_priority_stability(q3sel))
         made.append(figures.by_year_panel(by_year, q2_out["by_year"]))
-        log(f"figures written: {len(made)}")
+        figures.write_print_size_report(config.FIGURES / "print_sizes.csv")
+        log(f"figures written: {len(made)}; " + figures.print_size_summary())
     except Exception as exc:  # noqa: BLE001
         log(f"figure step skipped: {type(exc).__name__}: {exc}")
 
@@ -477,6 +478,7 @@ def main() -> int:
         "fig_12": "results/q1_by_year.csv|q2_by_year.csv",
     }
     manifest = [{"file": Path(p).name, "source": "src/foodweb/figures.py",
+                 "vector": Path(p).with_suffix(".pdf").name,
                  "data": next((v for k, v in data_map.items() if Path(p).name.startswith(k)), "")}
                 for p in made]
     (config.FIGURES / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

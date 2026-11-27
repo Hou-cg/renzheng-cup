@@ -2,61 +2,73 @@
   {
     "file": "fig_01_network_two_phases.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_01_network_two_phases.pdf",
     "data": "results/edges_long.csv"
   },
   {
     "file": "fig_02_sA_trajectory.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_02_sA_trajectory.pdf",
     "data": "results/phases.csv"
   },
   {
     "file": "fig_03_totals_vs_sA.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_03_totals_vs_sA.pdf",
     "data": "results/phases.csv|q1_associations.csv"
   },
   {
     "file": "fig_04_reactivity_vs_sA.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_04_reactivity_vs_sA.pdf",
     "data": "results/phases.csv"
   },
   {
     "file": "fig_05_loops_vs_sA.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_05_loops_vs_sA.pdf",
     "data": "results/phases.csv"
   },
   {
     "file": "fig_06_q2_feature_importance.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_06_q2_feature_importance.pdf",
     "data": "results/q2_importance.csv|q2_single.csv"
   },
   {
     "file": "fig_07_q2_pred_vs_true.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_07_q2_pred_vs_true.pdf",
     "data": "results/q2_loyo_predictions.csv"
   },
   {
     "file": "fig_08_q3_error_vs_k.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_08_q3_error_vs_k.pdf",
     "data": "results/q3_metrics.csv"
   },
   {
     "file": "fig_09_q3_selection_heatmap.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_09_q3_selection_heatmap.pdf",
     "data": "results/q3_selection.csv"
   },
   {
     "file": "fig_10_change_typology.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_10_change_typology.pdf",
     "data": "results/q1_change_typology.csv"
   },
   {
     "file": "fig_11_selection_stability.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_11_selection_stability.pdf",
     "data": "results/q3_selection.csv"
   },
   {
     "file": "fig_12_by_year.png",
     "source": "src/foodweb/figures.py",
+    "vector": "fig_12_by_year.pdf",
     "data": "results/q1_by_year.csv|q2_by_year.csv"
   }
 ]

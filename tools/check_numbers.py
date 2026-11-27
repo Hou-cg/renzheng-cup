@@ -21,7 +21,8 @@ import pandas as pd
 from foodweb import config
 
 ROOT = config.ROOT
-DOCS = ("README.md", "HANDOFF.md")
+DOCS = ("README.md", "HANDOFF.md", "HANDOFF-paper.md", "HANDOFF-figures.md",
+        "HANDOFF-model.md")
 
 
 RAW: list[float] = []
@@ -148,12 +149,21 @@ def write_numbers(rows: list[tuple[str, str, str]]) -> Path:
     return path
 
 
+_URL = re.compile(r"https?://\S+")
+_DOI = re.compile(r"\b10\.\d{4,9}/\S+")
+
+
 def verify(rows: list[tuple[str, str, str]]) -> list[str]:
-    """Every decimal in the prose must be a correct rounding of a result value."""
+    """Every decimal in the prose must be a correct rounding of a result value.
+
+    URLs and DOIs are removed first: a DOI such as ``10.1111/ele.70075`` is not a
+    result value, and matching it as one would make every citation a false alarm.
+    """
     dec = re.compile(r"\b\d+\.\d{4,}\b")
     problems: list[str] = []
     for name in DOCS:
         text = (ROOT / name).read_text(encoding="utf-8")
+        text = _DOI.sub(" ", _URL.sub(" ", text))
         for token in sorted(set(dec.findall(text))):
             value = float(token)
             decimals = len(token.split(".")[1])

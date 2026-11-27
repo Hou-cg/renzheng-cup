@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use this code or the derived result tables, cite the software and the dataset below."
+title: "Lake Constance food-web stability under limited monitoring"
+abstract: >-
+  Reproducible modelling code for Problem A of the 2026 Certificate Authority Cup.
+  Rebuilds the 59 seasonal interaction matrices of the Lake Constance food web from
+  the FRED 1138.0 package, computes the critical common self-regulation strength
+  s(A) = max Re lambda(A), compares it with reactivity and feedback-loop measures,
+  compresses each network into six features under leave-one-year-out validation,
+  and selects which feeding relationships to survey under a budget of k items.
+version: "0.6.0"
+date-released: "2026-11-27"
+license: MIT
+type: software
+keywords:
+  - food web
+  - ecosystem stability
+  - spectral abscissa
+  - reactivity
+  - feedback loops
+  - feature selection
+  - leave-one-year-out
+authors:
+  - name: "A-foodweb team"
+repository-code: "https://github.com/"
+references:
+  - type: article
+    title: "Seasonal Shifts in Trophic Interaction Strength Drive Stability of Natural Food Webs"
+    authors:
+      - family-names: Gaedke
+        given-names: Ursula
+      - family-names: Li
+        given-names: Xiaoxiao
+      - family-names: Guill
+        given-names: Christian
+      - family-names: Hemerik
+        given-names: Lia
+      - family-names: de Ruiter
+        given-names: Peter C.
+    journal: Ecology Letters
+    volume: 28
+    start: e70075
+    year: 2025
+    doi: "10.1111/ele.70075"
+  - type: dataset
+    title: >-
+      Lake Constance, Mass-balanced quantitative food webs with 8 trophic guilds
+      and indices for energetics and stability (FRED package 1138.0)
+    authors:
+      - family-names: Gaedke
+        given-names: Ursula
+    year: 2025
+    publisher:
+      name: "Leibniz Institute of Freshwater Ecology and Inland Fisheries (IGB), FRED"
+    doi: "10.18728/igb-fred-1138.0"
+    license: CC-BY-4.0
