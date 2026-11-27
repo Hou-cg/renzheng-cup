@@ -74,12 +74,36 @@ Three findings the four-point curve could not show:
 * `q1_by_year.csv`, `q2_by_year.csv`, `q2_single.csv`, `q2_failure.csv`,
   `q2_alpha.csv`.
 
+## Packaging and engineering
+
+* `pyproject.toml` with PEP 621 metadata plus `[tool.setuptools.packages.find]`;
+  `setup.py` is a two-line shim so pips older than 21.3 can still install in
+  editable mode. `src/foodweb/__init__.py` was missing, so `find_packages` found
+  nothing and `pip install -e .` installed an empty distribution — verified fixed
+  by building the metadata: `foodweb 0.6.0`, deps `numpy>=1.24`, `pandas>=2.0`,
+  extras `figures` and `dev`.
+* `pytest.ini` now carries `pythonpath = src`, so `python -m pytest` works with no
+  environment set-up. Verified by running the suite with only the library path on
+  `PYTHONPATH`.
+* `requirements.lock.txt` pins the stack the shipped numbers were verified on
+  (Python 3.9.1 / numpy 2.0.2 / pandas 2.2.3 / matplotlib 3.9.4). The original
+  authoring environment was Python 3.12; the model code does not depend on the
+  newer versions, so `requirements.txt` keeps compatible ranges and the lock file
+  is the reproducible path.
+* `.github/workflows/test.yml` — install, fetch the workbooks, run the pipeline,
+  run the number checker, run the tests, then fail if `results/` changed after a
+  clean run.
+* `SUBMIT_MANIFEST.md` and `SUBMIT_SHA256.txt` regenerated against the committed
+  tree: 93 content files + 4 workbooks, 97 hashes, all verified.
+* The reviewed bundle was mirrored back into `A-foodweb/` and committed as
+  `dc0b3dd` on tag `v0.6`; the two trees were verified byte-identical.
+
 ## Still open
 
-* `SUBMIT_MANIFEST.md` and `SUBMIT_SHA256.txt` are stale exports (they describe
-  v0.5.1). Re-export before submitting.
 * `fig_01` meets the "at least two network diagrams" requirement and now states
-  its units, but 42 directed edges on one circular layout is dense. A
-  pair-offset layout would read better if there is time.
-* `A-foodweb/` still holds the v0.5.1 code; only `submit/` was patched.
+  its units and its sign convention, but 42 directed edges on one circular layout
+  is dense. A pair-offset layout would read better if there is time.
+* `state/` carries the AI-use ledger. Whichever way the disclosure question is
+  decided, `state/` is not needed to run anything and can simply be left out of
+  the submitted archive.
 * The paper itself is untouched.
