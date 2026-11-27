@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.9 — the process ledger leaves the bundle
+
+`state/` held the stage verdicts, the per-Qi scores and the AI-use entries. It also
+held numbers from an earlier revision: **16 of its 28 four-decimal values no longer
+trace back to `results/`** (it still quotes a mean-baseline RMSE of 0.00875 where
+the current value is 0.008849). Shipping it next to correct results invites exactly
+the confusion the rest of the project works to avoid, so:
+
+* `state/` is no longer part of the bundle or the repository; it is preserved
+  outside under `D:\renzheng cup\process-ledger` (19 files, 139 KB) in case the
+  AI-use entries are needed for a disclosure statement.
+* `tools/state_patch.py` went with it — it existed only to edit that ledger.
+* `.gitignore` now lists `state/` so it cannot creep back in.
+* `HANDOFF.md` §5 no longer points at the ledger for the assumption list (it was
+  duplicating it anyway), and the AI-use row now explains where the entries live
+  and why they are not shipped.
+
+`HANDOFF-model.md` also gained a front section, "Read this first", covering the
+two things that cost the last reviewer an afternoon: the six-file coupling of every
+number, and a working fallback when `pip install` dies in a locked-down sandbox.
+
 ## v0.8 — year-block bootstrap for the significance claim
 
 The one statistic carrying the "not significant" conclusion was resampling the
@@ -189,7 +210,4 @@ Three findings the four-point curve could not show:
 * `fig_01` meets the "at least two network diagrams" requirement and now states
   its units and its sign convention, but 42 directed edges on one circular layout
   is dense. A pair-offset layout would read better if there is time.
-* `state/` carries the AI-use ledger. Whichever way the disclosure question is
-  decided, `state/` is not needed to run anything and can simply be left out of
-  the submitted archive.
 * The paper itself is untouched.

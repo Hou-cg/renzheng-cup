@@ -147,7 +147,7 @@ requirements.lock.txt   the exact stack the shipped numbers were verified on
 
 ## Status
 
-`v0.8` — complete numerical pipeline, thirteen figures, tests, robustness sweeps
+`v0.9` — complete numerical pipeline, thirteen figures, tests, robustness sweeps
 and handoff tables. Stage 8 (paper assembly) belongs to the paper writer; see
 `HANDOFF.md`.
 

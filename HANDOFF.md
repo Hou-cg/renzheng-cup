@@ -311,7 +311,12 @@ All 300 dpi PNG, English labels, palette consistent across panels.
 
 ---
 
-## 5. Assumptions the paper must state (full list in `state/decision_log.json → stages.4`)
+## 5. Assumptions the paper must state
+
+These ten are the complete list. They used to be duplicated in a process ledger
+that also carried a set of numbers from an earlier revision; that ledger is now
+kept outside this repository, so this section is the only source and the old
+values can no longer be mistaken for current ones.
 
 1. Local linear dynamics around each phase's reference state (imposed).
 2. One common self-regulation `d` for all guilds (imposed).
@@ -368,9 +373,9 @@ strength error, while the priority list is not guaranteed beyond it".
 
 | Item | Status | Where |
 |---|---|---|
-| Abstract / body numbers must never be retyped | **closed** — `results/NUMBERS.md` (148 values) is the only paste source, and `tools/check_numbers.py` fails if any 4+ decimal value in `README.md` or `HANDOFF.md` is not a rounding of a produced result | `tests/test_docs.py` runs the same check |
-| AI-use disclosure | **closed for the coding side** — three ledger entries (stages 0–2, 3–6, 7) with purpose, affected paper sections and human review are in `state/decision_log.json → compliance.ai_usage` | the paper writer decides the final wording and whether the contest requires it |
-| Optional second measure: unequal self-regulation | **decided against** — reactivity already satisfies the prompt's "additional stability measure", while unequal `d` would require weights with no data-backed source | rationale recorded in the model evaluation (stage 7) |
+| Abstract / body numbers must never be retyped | **closed** — `results/NUMBERS.md` (178 values) is the only paste source, and `tools/check_numbers.py` fails if any 4+ decimal value in any of the five handoff documents is not a rounding of a produced result | `tests/test_docs.py` runs the same check |
+| AI-use disclosure | **moved out of the repository** — the ledger (three entries covering stages 0–2, 3–6, 7, with purpose, affected paper sections and human review) was kept, but it also contained numbers from an earlier revision, 16 of 28 of which no longer matched `results/`. Shipping it would have contradicted the results, so it is no longer part of the bundle. If the contest requires a disclosure, take the entries from that private copy and put the statement in the report itself | not in this repository by design |
+| Optional second measure: unequal self-regulation | **decided against** — reactivity already satisfies the prompt's "additional stability measure", while unequal `d` would require weights with no data-backed source | rationale recorded in `HANDOFF-model.md` §5 |
 | Full budget axis k = 0..9 plus k = 21 | **closed** — see §2.4 | `results/q3_metrics.csv` |
 | Year-level reporting for P1.2 and P2.2 | **closed** — see §2.2 and §2.3 | `q1_by_year.csv`, `q2_by_year.csv`, `fig_12` |
 | Feature-importance contradiction (loop caption vs table) | **closed** — the caption was wrong, not the table; `fig_06` now shows drop-one *and* single-feature accuracy | §2.3 |

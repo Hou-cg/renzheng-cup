@@ -2,6 +2,11 @@
 data/raw/
 data/.cache/
 
+# process ledger: stage verdicts, per-Qi scores and the AI-use entries. Not needed
+# to run anything, and it carries numbers from an earlier revision, so it is kept
+# outside the repository rather than shipped alongside the results.
+state/
+
 # python
 __pycache__/
 *.py[cod]
